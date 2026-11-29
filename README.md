@@ -91,7 +91,7 @@ The expected values were checked by hand against the PDFs (rendered pages and te
 
 ## Run details
 
-- **Platform:** Python 3.13, PyMuPDF 1.26, Linux. The rule-based run needs no GPU and takes about 1 s for 3 files.
+- **Platform:** Python 3.13, PyMuPDF 2.2, Linux. The rule-based run needs no GPU and takes about 1 s for 3 files.
 - **Model:** none needed for the submitted results (rule path). For the optional fallback: `qwen2.5:7b-instruct` via Ollama, `temperature=0`, `num_ctx=4096`, `seed=42`, JSON-schema `format`.
 - **Prompt design:** a short instruction plus explicit rules (copy verbatim, original language, exclude UFI/codes/pack sizes, null if absent). It includes the rule-based candidates and section 1.1 only, and asks for an `evidence` line. See `src/sds_extractor/llm.py`.
 - **Run artefacts:** `logs/run_<id>.jsonl` (structured JSON log per step and field, including the evidence snippet), `logs/run_<id>_manifest.json` (versions, git commit, settings, status counts).
