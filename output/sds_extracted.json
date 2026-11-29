@@ -1,0 +1,102 @@
+[
+  {
+    "source_file": "assSDS-120636860.pdf",
+    "trade_name": "Super Silicone Kitchen",
+    "trade_name_visible_overlay": "GRF SILICONE S-200 TR CQ 300ML*12 L001",
+    "revision_date": "15/07/2026",
+    "hazard_statements": "EUH208, EUH210",
+    "hazard_statement_list": [
+      "EUH208",
+      "EUH210"
+    ],
+    "status": "needs_review",
+    "warnings": [
+      "trade_name: trade name is visually covered on 10 page(s) by 'GRF SILICONE S-200 TR CQ 300ML*12 L001' (looks like a distributor article description); returned the underlying manufacturer name from the text layer",
+      "hazard_statements: hazard statements marked 'not applicable' but supplementary codes present (EUH208, EUH210); included them"
+    ],
+    "provenance": {
+      "trade_name": {
+        "value": "Super Silicone Kitchen",
+        "method": "rule",
+        "evidence": "· Handelsnaam: Super Silicone Kitchen"
+      },
+      "revision_date": {
+        "value": "15/07/2026",
+        "method": "rule",
+        "evidence": "herzien op: 15.07.2026"
+      },
+      "hazard_statements": {
+        "value": "EUH208, EUH210",
+        "method": "rule",
+        "evidence": "· 2.2 Etiketteringselementen\n· Etikettering overeenkomstig Verordening (EG) nr. 1272/2008 Niet van toepassing\n· Gevarenpictogrammen Niet van toepassing\n· Signaalwoord Niet van toepassing\n· Gevarenaanduidingen Niet van toepassing\n· Aanvullende gegevens:\nEUH208 Bevat 3-aminopropyltriethoxysilaan. Kan "
+      }
+    }
+  },
+  {
+    "source_file": "assSDS-123006278.pdf",
+    "trade_name": "Kroon-Oil Fuel Optimix 2T",
+    "trade_name_visible_overlay": null,
+    "revision_date": "21/07/2026",
+    "hazard_statements": "H224, H304, H315, H336, H411",
+    "hazard_statement_list": [
+      "H224",
+      "H304",
+      "H315",
+      "H336",
+      "H411"
+    ],
+    "status": "ok",
+    "warnings": [],
+    "provenance": {
+      "trade_name": {
+        "value": "Kroon-Oil Fuel Optimix 2T",
+        "method": "rule",
+        "evidence": "Handelsnaam\n: Kroon-Oil Fuel Optimix 2T"
+      },
+      "revision_date": {
+        "value": "21/07/2026",
+        "method": "rule",
+        "evidence": "Datum herziening: 21-7-2026"
+      },
+      "hazard_statements": {
+        "value": "H224, H304, H315, H336, H411",
+        "method": "rule",
+        "evidence": "2.2. Etiketteringselementen\nEtikettering conform Verordening (EG) Nr. 1272/2008 [CLP]\nGevarenpictogrammen (CLP)\n:\nGHS02\nGHS07\nGHS08\nGHS09\nSignaalwoord (CLP)\n: Gevaar\nBevat\n: nafta (aardolie), totaalfractie, gealkyleerd; 2-methylbutaan\nGevarenaanduidingen (CLP)\n: H224 - Zeer licht ontvlambare vloeist"
+      }
+    }
+  },
+  {
+    "source_file": "assSDS-128374293.pdf",
+    "trade_name": "BISON KIT TRANSPARANT",
+    "trade_name_visible_overlay": "BIS CONTACT KIT TR BD 100ML*6 NLFR",
+    "revision_date": "20/04/2026",
+    "hazard_statements": "H225, H319, H336, EUH066",
+    "hazard_statement_list": [
+      "H225",
+      "H319",
+      "H336",
+      "EUH066"
+    ],
+    "status": "needs_review",
+    "warnings": [
+      "trade_name: trade name is visually covered on 13 page(s) by 'BIS CONTACT KIT TR BD 100ML*6 NLFR' (looks like a distributor article description); returned the underlying manufacturer name from the text layer"
+    ],
+    "provenance": {
+      "trade_name": {
+        "value": "BISON KIT TRANSPARANT",
+        "method": "rule",
+        "evidence": "· Handelsnaam: BISON KIT TRANSPARANT"
+      },
+      "revision_date": {
+        "value": "20/04/2026",
+        "method": "rule",
+        "evidence": "herzien op: 20.04.2026"
+      },
+      "hazard_statements": {
+        "value": "H225, H319, H336, EUH066",
+        "method": "rule",
+        "evidence": "· 2.2 Etiketteringselementen\n· Etikettering overeenkomstig Verordening (EG) nr. 1272/2008\nHet product is geclassificeerd en geëtiketteerd volgens de CLP-verordening.\n· Gevarenpictogrammen\nGHS02\nGHS07\n· Signaalwoord Gevaar\n· Gevaaraanduidende componenten voor de etikettering:\nAceton\nEthylacetaat\n· Ge"
+      }
+    }
+  }
+]

@@ -1,0 +1,6 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+# SDS PDFs are supplied by the company; not committed by default
+data/*.pdf
