@@ -14,6 +14,7 @@ dependencies = [
 [project.optional-dependencies]
 llm = ["ollama>=0.3"]
 dev = ["pytest>=8"]
+notebook = ["jupyterlab>=4", "pandas>=2"]
 
 [project.scripts]
 sds-extract = "sds_extractor.cli:app"

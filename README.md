@@ -12,6 +12,13 @@ sds-extract data                              # -> output/sds_extracted.{json,cs
 pytest                                        # golden + unit tests
 ```
 
+Exploration notebook (step-by-step walk through the PDFs, with the findings that drove the design):
+
+```bash
+uv pip install -e ".[notebook]"
+jupyter lab notebooks/01_explore_sds.ipynb
+```
+
 Optional LLM fallback (only used for ambiguous trade names):
 
 ```bash
