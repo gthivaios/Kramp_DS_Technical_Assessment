@@ -1,0 +1,97 @@
+2026-12-01 11:07:36,912 | INFO    | run_id=20261201T110736 step=pdf_preparation pymupdf=2.2 python=3.13.18 input=data output=prepared
+2026-12-01 11:07:37,034 | INFO    | [assSDS-120636860.pdf] pages=10 chars=21087 sha256=16c5d170f781 producer='iText® Core 8.0.5 (production version) ©2000-2024 Apryse Group NV, Bison International B.V. en UHU GmbH & Co. KG (tezamen Bolton Adhesives)' creator=''
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 1: 1928 chars
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 2: 2130 chars
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 3: 2371 chars
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 4: 2173 chars
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 5: 2109 chars
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 6: 2281 chars
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 7: 2315 chars
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 8: 1696 chars
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 9: 2351 chars
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 10: 1733 chars
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 1: overlay 'www.griffon.eu 1/10' covers '63.0'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 1: overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 2: overlay 'www.griffon.eu 2/10' covers '63.0'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 2: overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 3: overlay 'www.griffon.eu 3/10' covers '63.0'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 3: overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 4: overlay 'www.griffon.eu 4/10' covers '63.0'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 4: overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 5: overlay 'www.griffon.eu 5/10' covers '63.0'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 5: overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 6: overlay 'www.griffon.eu 6/10' covers '63.0'
+2026-12-01 11:07:37,034 | DEBUG   | [assSDS-120636860.pdf] page 6: overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,035 | DEBUG   | [assSDS-120636860.pdf] page 7: overlay 'www.griffon.eu 7/10' covers '63.0'
+2026-12-01 11:07:37,035 | DEBUG   | [assSDS-120636860.pdf] page 7: overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,035 | DEBUG   | [assSDS-120636860.pdf] page 8: overlay 'www.griffon.eu 8/10' covers '63.0'
+2026-12-01 11:07:37,035 | DEBUG   | [assSDS-120636860.pdf] page 8: overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,035 | DEBUG   | [assSDS-120636860.pdf] page 9: overlay 'www.griffon.eu 9/10' covers '63.0'
+2026-12-01 11:07:37,035 | DEBUG   | [assSDS-120636860.pdf] page 9: overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,035 | DEBUG   | [assSDS-120636860.pdf] page 10: overlay 'www.griffon.eu 10/10' covers '63.0'
+2026-12-01 11:07:37,035 | DEBUG   | [assSDS-120636860.pdf] page 10: overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,035 | INFO    | [assSDS-120636860.pdf] overlay on 10 page(s): 'www.griffon.eu' covers '63.0'
+2026-12-01 11:07:37,035 | INFO    | [assSDS-120636860.pdf] overlay on 10 page(s): 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:07:37,036 | INFO    | [assSDS-120636860.pdf] written prepared/assSDS-120636860.json
+2026-12-01 11:07:37,447 | INFO    | [assSDS-123006278.pdf] pages=15 chars=35893 sha256=deadff1ed60d producer='' creator='Microsoft Office Word'
+2026-12-01 11:07:37,447 | DEBUG   | [assSDS-123006278.pdf] page 1: 2443 chars
+2026-12-01 11:07:37,447 | DEBUG   | [assSDS-123006278.pdf] page 2: 2983 chars
+2026-12-01 11:07:37,447 | DEBUG   | [assSDS-123006278.pdf] page 3: 3391 chars
+2026-12-01 11:07:37,447 | DEBUG   | [assSDS-123006278.pdf] page 4: 3389 chars
+2026-12-01 11:07:37,447 | DEBUG   | [assSDS-123006278.pdf] page 5: 1727 chars
+2026-12-01 11:07:37,447 | DEBUG   | [assSDS-123006278.pdf] page 6: 2074 chars
+2026-12-01 11:07:37,448 | DEBUG   | [assSDS-123006278.pdf] page 7: 2232 chars
+2026-12-01 11:07:37,448 | DEBUG   | [assSDS-123006278.pdf] page 8: 3420 chars
+2026-12-01 11:07:37,448 | DEBUG   | [assSDS-123006278.pdf] page 9: 1851 chars
+2026-12-01 11:07:37,448 | DEBUG   | [assSDS-123006278.pdf] page 10: 1978 chars
+2026-12-01 11:07:37,448 | DEBUG   | [assSDS-123006278.pdf] page 11: 3352 chars
+2026-12-01 11:07:37,448 | DEBUG   | [assSDS-123006278.pdf] page 12: 2359 chars
+2026-12-01 11:07:37,448 | DEBUG   | [assSDS-123006278.pdf] page 13: 1960 chars
+2026-12-01 11:07:37,448 | DEBUG   | [assSDS-123006278.pdf] page 14: 2251 chars
+2026-12-01 11:07:37,448 | DEBUG   | [assSDS-123006278.pdf] page 15: 483 chars
+2026-12-01 11:07:37,448 | INFO    | [assSDS-123006278.pdf] no overlays
+2026-12-01 11:07:37,448 | INFO    | [assSDS-123006278.pdf] written prepared/assSDS-123006278.json
+2026-12-01 11:07:37,718 | INFO    | [assSDS-128374293.pdf] pages=13 chars=27138 sha256=ece185b5a2e6 producer='iText® Core 8.0.5 (production version) ©2000-2024 Apryse Group NV, Bison International B.V. en UHU GmbH & Co. KG (tezamen Bolton Adhesives)' creator=''
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 1: 1849 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 2: 2146 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 3: 2340 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 4: 2205 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 5: 2071 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 6: 2266 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 7: 1974 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 8: 2239 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 9: 2452 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 10: 1303 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 11: 1878 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 12: 2172 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 13: 2243 chars
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 1: overlay 'www.bison.net 1/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 1: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 2: overlay 'www.bison.net 2/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 2: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 3: overlay 'www.bison.net 3/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 3: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 4: overlay 'www.bison.net 4/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 4: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 5: overlay 'www.bison.net 5/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 5: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 6: overlay 'www.bison.net 6/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 6: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 7: overlay 'www.bison.net 7/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 7: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 8: overlay 'www.bison.net 8/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 8: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 9: overlay 'www.bison.net 9/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 9: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 10: overlay 'www.bison.net 10/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 10: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 11: overlay 'www.bison.net 11/13' covers '63.0'
+2026-12-01 11:07:37,718 | DEBUG   | [assSDS-128374293.pdf] page 11: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,719 | DEBUG   | [assSDS-128374293.pdf] page 12: overlay 'www.bison.net 12/13' covers '63.0'
+2026-12-01 11:07:37,719 | DEBUG   | [assSDS-128374293.pdf] page 12: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,719 | DEBUG   | [assSDS-128374293.pdf] page 13: overlay 'www.bison.net 13/13' covers '63.0'
+2026-12-01 11:07:37,719 | DEBUG   | [assSDS-128374293.pdf] page 13: overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,719 | INFO    | [assSDS-128374293.pdf] overlay on 13 page(s): 'www.bison.net' covers '63.0'
+2026-12-01 11:07:37,719 | INFO    | [assSDS-128374293.pdf] overlay on 13 page(s): 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:07:37,720 | INFO    | [assSDS-128374293.pdf] written prepared/assSDS-128374293.json
+2026-12-01 11:07:37,720 | INFO    | finished: 3 prepared, 0 failed. Log: logs/pdf_preparation_20261201T110736.log

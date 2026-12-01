@@ -1,6 +1,7 @@
 [
   {
     "source_file": "assSDS-120636860.pdf",
+    "sha256": "16c5d170f7813ba5d8c583e9f5f2131785063142cf00a15981e4ad69c6baae35",
     "trade_name": "Super Silicone Kitchen",
     "trade_name_visible_overlay": "GRF SILICONE S-200 TR CQ 300ML*12 L001",
     "revision_date": "15/07/2026",
@@ -11,29 +12,30 @@
     ],
     "status": "needs_review",
     "warnings": [
-      "trade_name: trade name is visually covered on 10 page(s) by 'GRF SILICONE S-200 TR CQ 300ML*12 L001' (looks like a distributor article description); returned the underlying manufacturer name from the text layer",
+      "trade_name: trade name covered on 10 page(s) by 'GRF SILICONE S-200 TR CQ 300ML*12 L001' (distributor article description); returned the manufacturer name from the text layer",
       "hazard_statements: hazard statements marked 'not applicable' but supplementary codes present (EUH208, EUH210); included them"
+    ],
+    "trade_name_candidates": [
+      "Super Silicone Kitchen"
     ],
     "provenance": {
       "trade_name": {
-        "value": "Super Silicone Kitchen",
         "method": "rule",
         "evidence": "· Handelsnaam: Super Silicone Kitchen"
       },
       "revision_date": {
-        "value": "15/07/2026",
         "method": "rule",
         "evidence": "herzien op: 15.07.2026"
       },
       "hazard_statements": {
-        "value": "EUH208, EUH210",
         "method": "rule",
-        "evidence": "· 2.2 Etiketteringselementen\n· Etikettering overeenkomstig Verordening (EG) nr. 1272/2008 Niet van toepassing\n· Gevarenpictogrammen Niet van toepassing\n· Signaalwoord Niet van toepassing\n· Gevarenaanduidingen Niet van toepassing\n· Aanvullende gegevens:\nEUH208 Bevat 3-aminopropyltriethoxysilaan. Kan "
+        "evidence": "· 2.2 Etiketteringselementen · Etikettering overeenkomstig Verordening (EG) nr. 1272/2008 Niet van toepassing · Gevarenpictogrammen Niet van toepassing · Signaalwoord Niet van toepassing · Gevarenaand"
       }
     }
   },
   {
     "source_file": "assSDS-123006278.pdf",
+    "sha256": "deadff1ed60d1b2973b7c24b8a37ede375f4682facc5d8372c481fb0c4d84f7e",
     "trade_name": "Kroon-Oil Fuel Optimix 2T",
     "trade_name_visible_overlay": null,
     "revision_date": "21/07/2026",
@@ -47,26 +49,27 @@
     ],
     "status": "ok",
     "warnings": [],
+    "trade_name_candidates": [
+      "Kroon-Oil Fuel Optimix 2T"
+    ],
     "provenance": {
       "trade_name": {
-        "value": "Kroon-Oil Fuel Optimix 2T",
         "method": "rule",
-        "evidence": "Handelsnaam\n: Kroon-Oil Fuel Optimix 2T"
+        "evidence": "Handelsnaam : Kroon-Oil Fuel Optimix 2T"
       },
       "revision_date": {
-        "value": "21/07/2026",
         "method": "rule",
         "evidence": "Datum herziening: 21-7-2026"
       },
       "hazard_statements": {
-        "value": "H224, H304, H315, H336, H411",
         "method": "rule",
-        "evidence": "2.2. Etiketteringselementen\nEtikettering conform Verordening (EG) Nr. 1272/2008 [CLP]\nGevarenpictogrammen (CLP)\n:\nGHS02\nGHS07\nGHS08\nGHS09\nSignaalwoord (CLP)\n: Gevaar\nBevat\n: nafta (aardolie), totaalfractie, gealkyleerd; 2-methylbutaan\nGevarenaanduidingen (CLP)\n: H224 - Zeer licht ontvlambare vloeist"
+        "evidence": "2.2. Etiketteringselementen Etikettering conform Verordening (EG) Nr. 1272/2008 [CLP] Gevarenpictogrammen (CLP) : GHS02 GHS07 GHS08 GHS09 Signaalwoord (CLP) : Gevaar Bevat : nafta (aardolie), totaalfr"
       }
     }
   },
   {
     "source_file": "assSDS-128374293.pdf",
+    "sha256": "ece185b5a2e6d2826ddeb291aeae95a4e9aa4f620c4a0d88e612c34b68008745",
     "trade_name": "BISON KIT TRANSPARANT",
     "trade_name_visible_overlay": "BIS CONTACT KIT TR BD 100ML*6 NLFR",
     "revision_date": "20/04/2026",
@@ -79,23 +82,23 @@
     ],
     "status": "needs_review",
     "warnings": [
-      "trade_name: trade name is visually covered on 13 page(s) by 'BIS CONTACT KIT TR BD 100ML*6 NLFR' (looks like a distributor article description); returned the underlying manufacturer name from the text layer"
+      "trade_name: trade name covered on 13 page(s) by 'BIS CONTACT KIT TR BD 100ML*6 NLFR' (distributor article description); returned the manufacturer name from the text layer"
+    ],
+    "trade_name_candidates": [
+      "BISON KIT TRANSPARANT"
     ],
     "provenance": {
       "trade_name": {
-        "value": "BISON KIT TRANSPARANT",
         "method": "rule",
         "evidence": "· Handelsnaam: BISON KIT TRANSPARANT"
       },
       "revision_date": {
-        "value": "20/04/2026",
         "method": "rule",
         "evidence": "herzien op: 20.04.2026"
       },
       "hazard_statements": {
-        "value": "H225, H319, H336, EUH066",
         "method": "rule",
-        "evidence": "· 2.2 Etiketteringselementen\n· Etikettering overeenkomstig Verordening (EG) nr. 1272/2008\nHet product is geclassificeerd en geëtiketteerd volgens de CLP-verordening.\n· Gevarenpictogrammen\nGHS02\nGHS07\n· Signaalwoord Gevaar\n· Gevaaraanduidende componenten voor de etikettering:\nAceton\nEthylacetaat\n· Ge"
+        "evidence": "· 2.2 Etiketteringselementen · Etikettering overeenkomstig Verordening (EG) nr. 1272/2008 Het product is geclassificeerd en geëtiketteerd volgens de CLP-verordening. · Gevarenpictogrammen GHS02 GHS07 "
       }
     }
   }
