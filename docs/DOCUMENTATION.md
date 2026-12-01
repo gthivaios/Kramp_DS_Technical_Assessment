@@ -238,18 +238,18 @@ The LLM step needs Ollama running and the model pulled (`ollama pull qwen2.5:7b-
 
 **1. `pdf_preparation.py`** — PDF → `prepared/<name>.json`
 
-This is the script version of notebook sections 1–6. It runs the same six steps on every PDF and logs what each notebook cell showed:
+This is the script version of notebook sections 1–6, about 120 lines. Each log line is tagged with its step number:
 
-| Step | What it does | Logged |
-|---|---|---|
-| 1 Inventory | Page count, text layer, producer/creator, SHA-256 | Counts and metadata; a warning if the PDF is probably scanned |
-| 2 Naive extraction | Section 1.1 in content-stream order vs `sort=True` | Both snippets, and whether they differ (interleaving) |
-| 3 Rendering | PNG of the top of page 1, in `prepared/previews/` | The file path (`--no-previews` skips this step) |
-| 4 Text spans | Font, size, colour and position of the page-1 header spans | The spans table, the fonts used and the white spans |
-| 5 Drawing order | White masks that hide earlier text and have new text on top | Page-1 evidence (seqno under/over) and a summary per distinct overlay |
-| 6 Clean text | Overlay and invisible text removed; white headings on coloured bars kept | Characters per page, every dropped span, section 1.1 after cleaning |
+| Step | Logged |
+|---|---|
+| 1 Inventory | Pages, characters, producer/creator |
+| 2 Naive extraction | Section 1.1 in content-stream order and with `sort=True` (shows the interleaving) |
+| 3 Rendering | Path of the PNG of the top of page 1 (`prepared/previews/`) |
+| 4 Spans | Page-1 header spans with their y position, font, colour and text |
+| 5 Overlays | Each distinct overlay and the text it covers |
+| 6 Clean text | Section 1.1 after overlay and invisible-text removal |
 
-The JSON holds the page texts, the overlays (with the text they cover and the drawing-order trace), the dropped spans, the SHA-256 and the metadata. Summaries go to the log at INFO level and detailed blocks at DEBUG; the log file always gets both.
+The JSON holds, per page: the clean text, the overlays and the dropped invisible spans.
 
 **2. `extraction.py`** — `prepared/*.json` → `output/extracted.json` + `.csv`
 
@@ -275,7 +275,6 @@ One record per SDS, in `output/final.json` (`extracted.json` has the same record
 ```json
 {
   "source_file": "assSDS-128374293.pdf",
-  "sha256": "ece185b5a2e6...",
   "trade_name": "BISON KIT TRANSPARANT",
   "trade_name_visible_overlay": "BIS CONTACT KIT TR BD 100ML*6 NLFR",
   "revision_date": "20/04/2026",
@@ -340,6 +339,6 @@ Both `needs_review` flags are intentional. Each points to a decision that needs 
 3. Add a CLP code whitelist and date parsing with month names.
 4. Build a labelled evaluation set (100–200 SDSs from several suppliers). Measure precision and recall per field for rules alone versus rules plus LLM, and compare a 3B and a 7B model.
 5. Add OCR (Tesseract/docTR) for scanned sheets.
-6. Make output idempotent, keyed on `sha256`, for MDM import.
+6. Make output idempotent, keyed on a file hash, for MDM import.
 
 **Open questions for stakeholders:** see the "To confirm" column in §3.6 (A1–A3, A7–A9).
