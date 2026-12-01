@@ -80,7 +80,7 @@ def extract_record(prepared):
     status = "failed" if not (trade_name and revision) else "needs_review" if warnings else "ok"
     return {"source_file": prepared["source_file"], "trade_name": trade_name, "trade_name_visible_overlay": overlay,
             "revision_date": revision, "hazard_statements": ", ".join(codes), "status": status,
-            "warnings": warnings, "trade_name_candidates": candidates}
+            "warnings": warnings}
 
 
 def extract_all(prepared):

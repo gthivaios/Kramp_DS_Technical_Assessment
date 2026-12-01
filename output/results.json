@@ -10,9 +10,6 @@
       "trade name is covered by distributor overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001'; returned the manufacturer name",
       "hazard statements 'not applicable' but supplementary codes ['EUH208', 'EUH210'] present; included"
     ],
-    "trade_name_candidates": [
-      "Super Silicone Kitchen"
-    ],
     "llm_validation": "not run: Ollama not available"
   },
   {
@@ -23,9 +20,6 @@
     "hazard_statements": "H224, H304, H315, H336, H411",
     "status": "ok",
     "warnings": [],
-    "trade_name_candidates": [
-      "Kroon-Oil Fuel Optimix 2T"
-    ],
     "llm_validation": "not run: Ollama not available"
   },
   {
@@ -37,9 +31,6 @@
     "status": "needs_review",
     "warnings": [
       "trade name is covered by distributor overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR'; returned the manufacturer name"
-    ],
-    "trade_name_candidates": [
-      "BISON KIT TRANSPARANT"
     ],
     "llm_validation": "not run: Ollama not available"
   }

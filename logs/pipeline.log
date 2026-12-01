@@ -1,12 +1,12 @@
-2026-12-01 12:37:05,359 | pipeline | INFO | ============================== RUN 2026-12-01 12:37:05 - main.py ==============================
-2026-12-01 12:37:05,359 | pipeline | INFO | 3 PDF(s) in /home/claude/sds-extractor/data
-2026-12-01 12:37:05,359 | pipeline | INFO | ########## Component 1 - PDF preparation
-2026-12-01 12:37:05,495 | pdf_preparation | INFO | ## 1. Inventory
+2026-12-01 13:11:47,707 | pipeline | INFO | ============================== RUN 2026-12-01 13:11:47 - main.py ==============================
+2026-12-01 13:11:47,708 | pipeline | INFO | 3 PDF(s) in /home/claude/sds-extractor/data
+2026-12-01 13:11:47,708 | pipeline | INFO | ########## Component 1 - PDF preparation
+2026-12-01 13:11:47,810 | pdf_preparation | INFO | ## 1. Inventory
                    file  pages                                                                                                                 producer                creator  chars  chars/page  encrypted
 0  assSDS-120636860.pdf     10  iText® Core 8.0.5 (production version) ©2000-2024 Apryse Group NV, Bison International B.V. en UHU GmbH & Co. KG (te...                         21709        2170      False
 1  assSDS-123006278.pdf     15                                                                                                                           Microsoft Office Word  36042        2402      False
 2  assSDS-128374293.pdf     13  iText® Core 8.0.5 (production version) ©2000-2024 Apryse Group NV, Bison International B.V. en UHU GmbH & Co. KG (te...                         27892        2145      False
-2026-12-01 12:37:05,558 | pdf_preparation | INFO | ## 2. Naive text extraction
+2026-12-01 13:11:47,851 | pdf_preparation | INFO | ## 2. Naive text extraction
 ===== assSDS-120636860.pdf  [default order]
 1.1 Productidentificatie
 · Handelsnaam: Super Silicone Kitchen
@@ -70,9 +70,9 @@ Geen verdere relevante informatie verkrijgbaar.
               Geen verdere relevante informatie verkrijgbaar.
                         · Toepassing van de stof / van de ber
 
-2026-12-01 12:37:05,558 | pdf_preparation | INFO | ## 3. What the page actually looks like
+2026-12-01 13:11:47,851 | pdf_preparation | INFO | ## 3. What the page actually looks like
 (page images are shown in the notebook only)
-2026-12-01 12:37:05,568 | pdf_preparation | INFO | ## 4. Text spans: font, colour, position - assSDS-120636860.pdf, page 1
+2026-12-01 13:11:47,858 | pdf_preparation | INFO | ## 4. Text spans: font, colour, position - assSDS-120636860.pdf, page 1
       y    x            font  size    color                                                                                 text
 0    80  461           Arial  10.1  #000000                                                                      Bladzijde: 1/10
 1    92  213      Arial,Bold  13.9  #000000                                                            Veiligheidsinformatieblad
@@ -95,7 +95,7 @@ Geen verdere relevante informatie verkrijgbaar.
 18  244  289           Arial  10.1  #000000                                                                    Afdichtingsmiddel
 19  206  159       Helvetica  10.0  #000000                                               GRF SILICONE S-200 TR CQ 300ML*12 L001
 20   54  179  Helvetica-Bold  11.0  #ffffff                                     6315510 - GRF SILICONE S-200 TR CQ 300ML*12 L001
-2026-12-01 12:37:05,821 | pdf_preparation | INFO | ## 4. Text spans: font, colour, position - assSDS-123006278.pdf, page 1
+2026-12-01 13:11:48,063 | pdf_preparation | INFO | ## 4. Text spans: font, colour, position - assSDS-123006278.pdf, page 1
       y    x          font  size    color                                                                                                         text
 0    36  183  Arial-BoldMT  16.0  #000000                                                                                    Kroon-Oil Fuel Optimix 2T
 1    57  183       ArialMT  12.0  #000000                                                                                    Veiligheidsinformatieblad
@@ -121,7 +121,7 @@ Geen verdere relevante informatie verkrijgbaar.
 21  225   37  Arial-BoldMT   9.0  #0070c0                         1.2. Relevant geïdentificeerd gebruik van de stof of het mengsel en ontraden gebruik
 22  244   36  Arial-BoldMT   8.0  #0070c0                                                                             Relevant geïdentificeerd gebruik
 23  258   36       ArialMT   8.0  #000000                                                                               Bestemd voor het grote publiek
-2026-12-01 12:37:05,835 | pdf_preparation | INFO | ## 4. Text spans: font, colour, position - assSDS-128374293.pdf, page 1
+2026-12-01 13:11:48,075 | pdf_preparation | INFO | ## 4. Text spans: font, colour, position - assSDS-128374293.pdf, page 1
       y    x            font  size    color                                                                                 text
 0    80  461           Arial  10.1  #000000                                                                      Bladzijde: 1/13
 1    92  213      Arial,Bold  13.9  #000000                                                            Veiligheidsinformatieblad
@@ -144,7 +144,7 @@ Geen verdere relevante informatie verkrijgbaar.
 18  244  289           Arial  10.1  #000000                                                                            Kleefstof
 19  206  159       Helvetica  10.0  #000000                                                   BIS CONTACT KIT TR BD 100ML*6 NLFR
 20   54  179  Helvetica-Bold  11.0  #ffffff                                         6305943 - BIS CONTACT KIT TR BD 100ML*6 NLFR
-2026-12-01 12:37:05,878 | pdf_preparation | INFO | ## 5. Drawing order: finding overlays
+2026-12-01 13:11:48,115 | pdf_preparation | INFO | ## 5. Drawing order: finding overlays
 ===== assSDS-120636860.pdf, page 1
 white rectangle seqno=1  rect=[68, 152, 527, 183]
    OVER (visible)  seqno=10   Arial,Bold             'RUBRIEK 1: Identificatie van de stof of het mengsel en van devennootschap/onderneming'
@@ -176,19 +176,19 @@ white rectangle seqno=382  rect=[451, 77, 535, 94]
 white rectangle seqno=385  rect=[158, 207, 301, 219]
    UNDER (hidden)  seqno=11   Arial,Bold             'Handelsnaam:BISON KIT TRANSPARANT'
    OVER (visible)  seqno=386  Helvetica              'BIS CONTACT KIT TR BD 100ML*6 NLFR'
-2026-12-01 12:37:06,950 | pdf_preparation | INFO | ## 5. Overlays per file
+2026-12-01 13:11:49,051 | pdf_preparation | INFO | ## 5. Overlays per file
                                                                                      pages  first  last
 file      covered                            overlay                                                   
 120636860 63.0                               www.griffon.eu                             10      1    10
           Handelsnaam:Super Silicone Kitchen GRF SILICONE S-200 TR CQ 300ML*12 L001     10      1    10
 128374293 63.0                               www.bison.net                              13      1    13
           Handelsnaam:BISON KIT TRANSPARANT  BIS CONTACT KIT TR BD 100ML*6 NLFR         13      1    13
-2026-12-01 12:37:06,950 | pdf_preparation | INFO | ## 6. Clean text
+2026-12-01 13:11:49,051 | pdf_preparation | INFO | ## 6. Clean text
 assSDS-120636860.pdf:  21096 chars, dropped invisible: []
 assSDS-123006278.pdf:  35907 chars, dropped invisible: []
 assSDS-128374293.pdf:  27150 chars, dropped invisible: []
-2026-12-01 12:37:06,951 | pipeline | INFO | ########## Component 2 - extraction
-2026-12-01 12:37:06,951 | extraction | INFO | ## 7. Section segmentation - section 1.1
+2026-12-01 13:11:49,052 | pipeline | INFO | ########## Component 2 - extraction
+2026-12-01 13:11:49,052 | extraction | INFO | ## 7. Section segmentation - section 1.1
 ===== assSDS-120636860.pdf  section 1.1
 · 1.1 Productidentificatie
 · Handelsnaam: Super Silicone Kitchen
@@ -210,7 +210,7 @@ Productgroep
 · 1.1 Productidentificatie
 · Handelsnaam: BISON KIT TRANSPARANT
 
-2026-12-01 12:37:06,952 | extraction | INFO | ## 7. Section segmentation - section 2.2
+2026-12-01 13:11:49,053 | extraction | INFO | ## 7. Section segmentation - section 2.2
 ===== assSDS-120636860.pdf  section 2.2  (395 chars)
 · 2.2 Etiketteringselementen
 · Etikettering overeenkomstig Verordening (EG) nr. 1272/2008 Niet van toepassing
@@ -301,7 +301,7 @@ De inhoud/verpakking afvoeren overeenkomstig de nationale voorschriften.
 · Aanvullende gegevens:
 EUH066 Herhaalde blootstelling k
 ...
-2026-12-01 12:37:06,956 | extraction | INFO | ## 8. Revision date: every date with its context
+2026-12-01 13:11:49,059 | extraction | INFO | ## 8. Revision date: every date with its context
                                                                                                           context
 file      date                                                                                                   
 120636860 15.07.2026   (EG) nr. 1907/2006, Artikel 31 | Afdrukdatum: 15.07.2026 | herzien op: 15.07.2026 | Versie
@@ -312,32 +312,32 @@ file      date
 128374293 08.07.2026   (EG) nr. 1907/2006, Artikel 31 | Afdrukdatum: 08.07.2026 | herzien op: 20.04.2026 | Versie
           16.12.2024    tpersoon: PSRA | · Datum van de vorige versie: 16.12.2024 | · Versienummer van de vorige 
           20.04.2026  tikel 31 | Afdrukdatum: 08.07.2026 | herzien op: 20.04.2026 | Versienummer 43 (vervangt ver
-2026-12-01 12:37:06,962 | extraction | INFO | ## 8. Revision date: chosen value and counts
+2026-12-01 13:11:49,065 | extraction | INFO | ## 8. Revision date: chosen value and counts
 {'120636860': ('15/07/2026', {datetime.date(2026, 7, 15): 10}),
  '123006278': ('21/07/2026', {datetime.date(2026, 7, 21): 16}),
  '128374293': ('20/04/2026', {datetime.date(2026, 4, 20): 13})}
-2026-12-01 12:37:06,964 | extraction | INFO | ## 9. Hazard statements: why scope to 2.2?
+2026-12-01 13:11:49,067 | extraction | INFO | ## 9. Hazard statements: why scope to 2.2?
         file                                                                    anywhere                   section 2.2                                            only outside 2.2
 0  120636860  EUH208, EUH210, H304, H226, H315, H319, H314, H302, H317, H351, H318, H335                EUH208, EUH210  H304, H226, H315, H319, H314, H302, H317, H351, H318, H335
 1  123006278                                        H224, H315, H336, H304, H411, EUH066  H224, H304, H315, H336, H411                                                      EUH066
 2  128374293                           H225, H319, H336, EUH066, H361f, H400, H410, H317      H225, H319, H336, EUH066                                     H361f, H400, H410, H317
-2026-12-01 12:37:06,976 | extraction | INFO | ## 10. Trade name candidates
+2026-12-01 13:11:49,078 | extraction | INFO | ## 10. Trade name candidates
         file                       in 1.1                   all occurrences                         visible overlay
 0  120636860     [Super Silicone Kitchen]    {'Super Silicone Kitchen': 10}  GRF SILICONE S-200 TR CQ 300ML*12 L001
 1  123006278  [Kroon-Oil Fuel Optimix 2T]  {'Kroon-Oil Fuel Optimix 2T': 1}                                     NaN
 2  128374293      [BISON KIT TRANSPARANT]     {'BISON KIT TRANSPARANT': 13}      BIS CONTACT KIT TR BD 100ML*6 NLFR
-2026-12-01 12:37:06,977 | extraction | INFO | ## 11. Summary
+2026-12-01 13:11:49,080 | extraction | INFO | ## 11. Summary
         file                 trade_name revision_date             hazard_statements        status
 0  120636860     Super Silicone Kitchen    15/07/2026                EUH208, EUH210  needs_review
 1  123006278  Kroon-Oil Fuel Optimix 2T    21/07/2026  H224, H304, H315, H336, H411            ok
 2  128374293      BISON KIT TRANSPARANT    20/04/2026      H225, H319, H336, EUH066  needs_review
-2026-12-01 12:37:06,977 | extraction | WARNING | [assSDS-120636860.pdf] trade name is covered by distributor overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001'; returned the manufacturer name
-2026-12-01 12:37:06,977 | extraction | WARNING | [assSDS-120636860.pdf] hazard statements 'not applicable' but supplementary codes ['EUH208', 'EUH210'] present; included
-2026-12-01 12:37:06,977 | extraction | WARNING | [assSDS-128374293.pdf] trade name is covered by distributor overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR'; returned the manufacturer name
-2026-12-01 12:37:06,977 | pipeline | INFO | ########## Component 3 - LLM validation
-2026-12-01 12:37:06,977 | llm_validation | INFO | ## 12. LLM validation of the extracted fields
+2026-12-01 13:11:49,080 | extraction | WARNING | [assSDS-120636860.pdf] trade name is covered by distributor overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001'; returned the manufacturer name
+2026-12-01 13:11:49,080 | extraction | WARNING | [assSDS-120636860.pdf] hazard statements 'not applicable' but supplementary codes ['EUH208', 'EUH210'] present; included
+2026-12-01 13:11:49,080 | extraction | WARNING | [assSDS-128374293.pdf] trade name is covered by distributor overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR'; returned the manufacturer name
+2026-12-01 13:11:49,080 | pipeline | INFO | ########## Component 3 - LLM validation
+2026-12-01 13:11:49,080 | llm_validation | INFO | ## 12. LLM validation of the extracted fields
 model=qwen2.5:7b-instruct, options={'temperature': 0, 'seed': 42, 'num_ctx': 4096}
-2026-12-01 12:37:06,978 | llm_validation | INFO | Pydantic output schema:
+2026-12-01 13:11:49,081 | llm_validation | INFO | Pydantic output schema:
 {
   "description": "Structured output of the LLM; the validators are the assignment's requirements.",
   "properties": {
@@ -382,7 +382,7 @@ model=qwen2.5:7b-instruct, options={'temperature': 0, 'seed': 42, 'num_ctx': 409
   "title": "SDSFields",
   "type": "object"
 }
-2026-12-01 12:37:06,978 | llm_validation | INFO | Prompt template:
+2026-12-01 13:11:49,081 | llm_validation | INFO | Prompt template:
 You extract product information from a Safety Data Sheet (SDS) for import into a master data system.
 Extract the three fields below from the SDS text. Follow the requirements strictly.
 
@@ -424,6 +424,6 @@ Section 2.2:
 <<<
 {section_2_2}
 >>>
-2026-12-01 12:37:07,187 | llm_validation | ERROR | Ollama or model 'qwen2.5:7b-instruct' not available: Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download
-2026-12-01 12:37:07,187 | llm_validation | WARNING | LLM validation skipped for all records; rule values kept
-2026-12-01 12:37:07,188 | pipeline | INFO | results: /home/claude/sds-extractor/output/results.json, log: /home/claude/sds-extractor/logs/pipeline.log
+2026-12-01 13:11:49,284 | llm_validation | ERROR | Ollama or model 'qwen2.5:7b-instruct' not available: Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download
+2026-12-01 13:11:49,284 | llm_validation | WARNING | LLM validation skipped for all records; rule values kept
+2026-12-01 13:11:49,285 | pipeline | INFO | results: /home/claude/sds-extractor/output/results.json, log: /home/claude/sds-extractor/logs/pipeline.log

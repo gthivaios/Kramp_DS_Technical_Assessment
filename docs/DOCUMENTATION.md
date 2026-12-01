@@ -275,7 +275,6 @@ One record per SDS in `output/results.json`. The same fields go to `results.csv`
   "hazard_statements": "H225, H319, H336, EUH066",
   "status": "needs_review",
   "warnings": ["trade name is covered by distributor overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR'; returned the manufacturer name"],
-  "trade_name_candidates": ["BISON KIT TRANSPARANT"],
   "llm_validation": {"trade_name": "agree", "revision_date": "agree", "hazard_statements": "agree"}
 }
 ```
