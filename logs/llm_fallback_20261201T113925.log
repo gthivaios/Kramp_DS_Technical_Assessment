@@ -1,0 +1,7 @@
+2026-12-01 11:39:26,980 | INFO    | run_id=20261201T113925 step=llm_fallback model=qwen2.5:7b-instruct options={'temperature': 0, 'seed': 42, 'num_ctx': 4096} force=False dry_run=False
+2026-12-01 11:39:26,980 | INFO    | 0 of 3 record(s) need the LLM: []
+2026-12-01 11:39:26,980 | INFO    | [assSDS-120636860.pdf] LLM not needed - rule value 'Super Silicone Kitchen' kept
+2026-12-01 11:39:26,980 | INFO    | [assSDS-123006278.pdf] LLM not needed - rule value 'Kroon-Oil Fuel Optimix 2T' kept
+2026-12-01 11:39:26,981 | INFO    | [assSDS-128374293.pdf] LLM not needed - rule value 'BISON KIT TRANSPARANT' kept
+2026-12-01 11:39:26,982 | INFO    | written output/final.json and .csv
+2026-12-01 11:39:26,982 | INFO    | finished: {'needs_review': 2, 'ok': 1}, LLM called for 0 record(s). Log: logs/llm_fallback_20261201T113925.log

@@ -1,0 +1,36 @@
+2026-12-01 11:39:26,915 | INFO    | run_id=20261201T113925 step=extraction python=3.13.18 input=prepared output=output
+2026-12-01 11:39:26,922 | INFO    | [assSDS-120636860.pdf] trade_name = 'Super Silicone Kitchen'   evidence: '· Handelsnaam: Super Silicone Kitchen'
+2026-12-01 11:39:26,922 | INFO    | [assSDS-120636860.pdf] trade_name candidates = ['Super Silicone Kitchen']
+2026-12-01 11:39:26,922 | INFO    | [assSDS-120636860.pdf] trade_name visible overlay = 'GRF SILICONE S-200 TR CQ 300ML*12 L001'
+2026-12-01 11:39:26,922 | INFO    | [assSDS-120636860.pdf] revision_date = '15/07/2026'   evidence: 'herzien op: 15.07.2026' (seen 10x)
+2026-12-01 11:39:26,922 | DEBUG   | [assSDS-120636860.pdf] other date ignored: 'Afdrukdatum: 15.07.2026'
+2026-12-01 11:39:26,922 | DEBUG   | [assSDS-120636860.pdf] other date ignored: 'Datum van de vorige versie: 16.05.2023'
+2026-12-01 11:39:26,922 | INFO    | [assSDS-120636860.pdf] hazard_statements = EUH208, EUH210
+2026-12-01 11:39:26,922 | DEBUG   | [assSDS-120636860.pdf] section 2.2 starts: '· 2.2 Etiketteringselementen · Etikettering overeenkomstig Verordening (EG) nr. 1272/2008 Niet van toepassing · Gevarenpictogrammen Niet van toepassing · Signaalwoord Niet van toepassing · Gevarenaand'
+2026-12-01 11:39:26,922 | DEBUG   | [assSDS-120636860.pdf] codes outside 2.2 ignored (components/other sections): ['H304', 'H226', 'H315', 'H319', 'H314', 'H302', 'H317', 'H351', 'H318', 'H335']
+2026-12-01 11:39:26,922 | WARNING | [assSDS-120636860.pdf] trade_name: trade name covered on 10 page(s) by 'GRF SILICONE S-200 TR CQ 300ML*12 L001' (distributor article description); returned the manufacturer name from the text layer
+2026-12-01 11:39:26,922 | WARNING | [assSDS-120636860.pdf] hazard_statements: hazard statements marked 'not applicable' but supplementary codes present (EUH208, EUH210); included them
+2026-12-01 11:39:26,922 | INFO    | [assSDS-120636860.pdf] status = needs_review
+2026-12-01 11:39:26,930 | INFO    | [assSDS-123006278.pdf] trade_name = 'Kroon-Oil Fuel Optimix 2T'   evidence: 'Handelsnaam : Kroon-Oil Fuel Optimix 2T'
+2026-12-01 11:39:26,930 | INFO    | [assSDS-123006278.pdf] trade_name candidates = ['Kroon-Oil Fuel Optimix 2T']
+2026-12-01 11:39:26,931 | INFO    | [assSDS-123006278.pdf] revision_date = '21/07/2026'   evidence: 'Datum herziening: 21-7-2026' (seen 16x)
+2026-12-01 11:39:26,931 | DEBUG   | [assSDS-123006278.pdf] other date ignored: '21-7-2026 (Afdrukdatum)'
+2026-12-01 11:39:26,931 | DEBUG   | [assSDS-123006278.pdf] other date ignored: 'Datum van uitgave: 22-11-2018'
+2026-12-01 11:39:26,931 | DEBUG   | [assSDS-123006278.pdf] other date ignored: 'Vervangt versie van: 7-12-2023'
+2026-12-01 11:39:26,931 | INFO    | [assSDS-123006278.pdf] hazard_statements = H224, H304, H315, H336, H411
+2026-12-01 11:39:26,931 | DEBUG   | [assSDS-123006278.pdf] section 2.2 starts: '2.2. Etiketteringselementen Etikettering conform Verordening (EG) Nr. 1272/2008 [CLP] Gevarenpictogrammen (CLP) : GHS02 GHS07 GHS08 GHS09 Signaalwoord (CLP) : Gevaar Bevat : nafta (aardolie), totaalfr'
+2026-12-01 11:39:26,931 | DEBUG   | [assSDS-123006278.pdf] codes outside 2.2 ignored (components/other sections): ['EUH066']
+2026-12-01 11:39:26,931 | INFO    | [assSDS-123006278.pdf] status = ok
+2026-12-01 11:39:26,937 | INFO    | [assSDS-128374293.pdf] trade_name = 'BISON KIT TRANSPARANT'   evidence: '· Handelsnaam: BISON KIT TRANSPARANT'
+2026-12-01 11:39:26,937 | INFO    | [assSDS-128374293.pdf] trade_name candidates = ['BISON KIT TRANSPARANT']
+2026-12-01 11:39:26,937 | INFO    | [assSDS-128374293.pdf] trade_name visible overlay = 'BIS CONTACT KIT TR BD 100ML*6 NLFR'
+2026-12-01 11:39:26,937 | INFO    | [assSDS-128374293.pdf] revision_date = '20/04/2026'   evidence: 'herzien op: 20.04.2026' (seen 13x)
+2026-12-01 11:39:26,937 | DEBUG   | [assSDS-128374293.pdf] other date ignored: 'Afdrukdatum: 08.07.2026'
+2026-12-01 11:39:26,937 | DEBUG   | [assSDS-128374293.pdf] other date ignored: 'Datum van de vorige versie: 16.12.2024'
+2026-12-01 11:39:26,937 | INFO    | [assSDS-128374293.pdf] hazard_statements = H225, H319, H336, EUH066
+2026-12-01 11:39:26,937 | DEBUG   | [assSDS-128374293.pdf] section 2.2 starts: '· 2.2 Etiketteringselementen · Etikettering overeenkomstig Verordening (EG) nr. 1272/2008 Het product is geclassificeerd en geëtiketteerd volgens de CLP-verordening. · Gevarenpictogrammen GHS02 GHS07 '
+2026-12-01 11:39:26,937 | DEBUG   | [assSDS-128374293.pdf] codes outside 2.2 ignored (components/other sections): ['H361f', 'H400', 'H410', 'H317']
+2026-12-01 11:39:26,937 | WARNING | [assSDS-128374293.pdf] trade_name: trade name covered on 13 page(s) by 'BIS CONTACT KIT TR BD 100ML*6 NLFR' (distributor article description); returned the manufacturer name from the text layer
+2026-12-01 11:39:26,937 | INFO    | [assSDS-128374293.pdf] status = needs_review
+2026-12-01 11:39:26,938 | INFO    | written output/extracted.json and .csv
+2026-12-01 11:39:26,938 | INFO    | finished: {'needs_review': 2, 'ok': 1}. Log: logs/extraction_20261201T113925.log

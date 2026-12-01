@@ -241,7 +241,6 @@ def extract_record(prepared: dict) -> dict:
 
     return {
         "source_file": f,
-        "sha256": prepared.get("sha256"),
         "trade_name": tn["value"],
         "trade_name_visible_overlay": tn["visible_overlay"],
         "revision_date": rd["value"],
