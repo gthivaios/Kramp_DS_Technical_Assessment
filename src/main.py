@@ -1,8 +1,8 @@
 """Runs the whole pipeline with one command:   python src/main.py
 
-Component 1  PDF preparation   (notebook steps 1-6)
-Component 2  extraction        (notebook steps 7-11)
-Component 3  LLM validation    (notebook step 12: LLM extracts the same fields, compared with the rules)
+Component 1  PDF preparation   (steps 1-5)
+Component 2  extraction        (steps 6-10)
+Component 3  LLM validation    (step 11: LLM extracts the same fields, compared with the rules)
 
 Log:    logs/pipeline.log (shared by all scripts; each run appended under a RUN header)
 Result: output/results.json and output/results.csv

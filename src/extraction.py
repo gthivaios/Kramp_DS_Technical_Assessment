@@ -1,4 +1,4 @@
-"""Component 2 - rule-based extraction: notebook sections 7-11, logged like the notebook cell outputs.
+"""Component 2 - rule-based extraction: steps 6-10, each step logged with its tables and texts.
 
 Run on its own (with PDF preparation) to see the log:   python src/extraction.py
 """
@@ -84,27 +84,27 @@ def extract_record(prepared):
 
 
 def extract_all(prepared):
-    """Runs notebook steps 7-11 on all prepared PDFs and logs each step's output. Returns the records."""
+    """Runs steps 6-10 on all prepared PDFs and logs each step's output. Returns the records."""
     texts = {n: p["text"] for n, p in prepared.items()}
 
     out = []
     for n, t in texts.items():
         out += [f"===== {n}  section 1.1", get_section(t, "1.1") or "<not found>"]
-    log.info("## 7. Section segmentation - section 1.1\n" + "\n".join(out))
+    log.info("## 6. Section segmentation - section 1.1\n" + "\n".join(out))
     out = []
     for n, t in texts.items():
         s = get_section(t, "2.2") or ""
         out += [f"===== {n}  section 2.2  ({len(s)} chars)", s[:1400], "..."]
-    log.info("## 7. Section segmentation - section 2.2\n" + "\n".join(out))
+    log.info("## 6. Section segmentation - section 2.2\n" + "\n".join(out))
 
     rows = [{"file": short(n), "date": m.group(1), "context": t[max(0, m.start() - 45): m.end() + 30].replace("\n", " | ")}
             for n, t in texts.items() for m in re.finditer(DATE, t)]
     dates = pd.DataFrame(rows).drop_duplicates(["file", "date", "context"])
-    log.info("## 8. Revision date: every date with its context\n"
+    log.info("## 7. Revision date: every date with its context\n"
              + table(dates.groupby(["file", "date"]).context.first().to_frame()))
     result = {short(n): ((c.most_common(1)[0][0].strftime("%d/%m/%Y") if c else None), dict(c))
               for n, t in texts.items() for c in [revision_dates(t)]}
-    log.info("## 8. Revision date: chosen value and counts\n" + pformat(result))
+    log.info("## 7. Revision date: chosen value and counts\n" + pformat(result))
 
     rows = []
     for n, t in texts.items():
@@ -112,18 +112,18 @@ def extract_all(prepared):
         in_22 = list(dict.fromkeys(HAZARD_CODE.findall(get_section(t, "2.2") or "")))
         rows.append({"file": short(n), "anywhere": ", ".join(everywhere), "section 2.2": ", ".join(in_22),
                      "only outside 2.2": ", ".join(c for c in everywhere if c not in in_22)})
-    log.info("## 9. Hazard statements: why scope to 2.2?\n" + table(pd.DataFrame(rows)))
+    log.info("## 8. Hazard statements: why scope to 2.2?\n" + table(pd.DataFrame(rows)))
 
     records = [extract_record(p) for p in prepared.values()]
 
     rows = [{"file": short(r["source_file"]), "in 1.1": trade_names(get_section(texts[r["source_file"]], "1.1") or ""),
              "all occurrences": dict(Counter(trade_names(texts[r["source_file"]]))),
              "visible overlay": r["trade_name_visible_overlay"]} for r in records]
-    log.info("## 10. Trade name candidates\n" + table(pd.DataFrame(rows)))
+    log.info("## 9. Trade name candidates\n" + table(pd.DataFrame(rows)))
 
     summary = pd.DataFrame([{"file": short(r["source_file"]), "trade_name": r["trade_name"], "revision_date": r["revision_date"],
                              "hazard_statements": r["hazard_statements"], "status": r["status"]} for r in records])
-    log.info("## 11. Summary\n" + table(summary))
+    log.info("## 10. Summary\n" + table(summary))
     for r in records:
         for w in r["warnings"]:
             log.warning(f"[{r['source_file']}] {w}")

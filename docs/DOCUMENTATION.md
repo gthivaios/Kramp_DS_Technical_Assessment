@@ -36,7 +36,7 @@ The approach is **deterministic extraction, LLM as independent validator**. All 
  output/results.json + results.csv        logs/pipeline.log
 ```
 
-The design decisions came from exploring the files step by step first, in `notebooks/01_explore_sds.ipynb`.
+The design decisions came from exploring the files step by step first: rendering the pages, inspecting text spans and drawing order, and comparing reading orders. The pipeline log repeats these steps on every run (§4.3).
 
 ### 3.1 PDF preparation with PyMuPDF
 
@@ -213,17 +213,16 @@ It ends with: use null if absent, and use only the given text. The **rule values
 Kramp_DS_Technical_Assessment/
 ├── src/
 │   ├── main.py                 # one command: runs components 1 → 2 → 3 for every PDF, writes the results
-│   ├── pdf_preparation.py      # component 1: PDF → clean text + overlays (notebook steps 1–6)
-│   ├── extraction.py           # component 2: sections + rule-based fields (notebook steps 7–11); config at the top
-│   └── llm_validation.py       # component 3: LLM extracts the same fields (Pydantic), compared with the rules (step 12)
-├── notebooks/01_explore_sds.ipynb   # step-by-step exploration behind the design
+│   ├── pdf_preparation.py      # component 1: PDF → clean text + overlays (steps 1–5)
+│   ├── extraction.py           # component 2: sections + rule-based fields (steps 6–10); config at the top
+│   └── llm_validation.py       # component 3: LLM extracts the same fields (Pydantic), compared with the rules (step 11)
 ├── docs/DOCUMENTATION.md       # this document
 ├── tests/                      # golden tests + unit tests per component (LLM mocked)
 ├── data/                       # input PDFs (not in the repository; copy them here)
 ├── output/                     # results.json, results.csv
 ├── logs/                       # pipeline.log: one log for all scripts, each run appended under a RUN header
 ├── requirements.txt            # pymupdf, pandas, pydantic, ollama
-├── requirements-dev.txt        # pytest, jupyterlab
+├── requirements-dev.txt        # pytest
 └── README.md                   # setup and run instructions
 ```
 
@@ -232,10 +231,10 @@ Kramp_DS_Technical_Assessment/
 Setup and run instructions, step by step for macOS/Linux and Windows, are in the [README](../README.md). In short:
 
 ```bash
-python src/main.py               # whole pipeline (steps 1–12) → output/results.json + logs/pipeline.log
-python src/pdf_preparation.py    # only component 1 (steps 1–6)
-python src/extraction.py         # runs 1 + 2, logs only component 2 (steps 7–11)
-python src/llm_validation.py     # runs 1 + 2 + 3, logs only component 3 (step 12)
+python src/main.py               # whole pipeline (steps 1–11) → output/results.json + logs/pipeline.log
+python src/pdf_preparation.py    # only component 1 (steps 1–5)
+python src/extraction.py         # runs 1 + 2, logs only component 2 (steps 6–10)
+python src/llm_validation.py     # runs 1 + 2 + 3, logs only component 3 (step 11)
 pytest                           # 18 tests
 ```
 
@@ -245,20 +244,15 @@ The validation step needs Ollama running and the model pulled (`ollama pull qwen
 
 ### 4.3 The three components
 
-Each component runs its steps **on all PDFs at once**, as the notebook does, and logs the same output the notebook cells show: tables are pandas DataFrames, and texts are printed as in the notebook. The log is therefore a written version of the notebook, under the same headings (`## 1. Inventory` … `## 12. LLM …`).
+Each component runs its steps **on all PDFs at once** and logs each step's output: tables are pandas DataFrames, and texts are printed as they are. Comparing the files side by side makes differences between templates visible. Each step starts with a heading (`## 1. Inventory` … `## 11. LLM validation …`), so the log reads as a step-by-step record of how each value was found.
 
-| Component | Function | Notebook steps logged |
+| Component | Function | Steps logged |
 |---|---|---|
-| 1 `pdf_preparation.py` | `prepare_all(pdfs)` → `{file: {text, overlays, dropped_invisible}}` | 1 inventory table · 2 naive text in both orders · 3 heading only (images stay in the notebook) · 4 spans table per file · 5 drawing order of the white masks on page 1 + overlays-per-file table · 6 clean-text characters and dropped spans |
-| 2 `extraction.py` | `extract_all(prepared)` → records | 7 sections 1.1 and 2.2 · 8 every date with its context + chosen value and counts · 9 codes anywhere vs in 2.2 · 10 trade-name candidates · 11 summary table, followed by the warnings |
-| 3 `llm_validation.py` | `validate_all(records, prepared)` → records | 12 model and options · Pydantic JSON schema · prompt template · per file the structured LLM output (or the validation error) · **rule vs LLM table** (file, field, rule, llm, result) · status after validation · the LLM warnings |
+| 1 `pdf_preparation.py` | `prepare_all(pdfs)` → `{file: {text, overlays, dropped_invisible}}` | 1 inventory table · 2 naive text in both reading orders · 3 page-1 header spans table per file (font, colour, position) · 4 drawing order of the white masks on page 1 + overlays-per-file table · 5 clean-text characters and dropped spans |
+| 2 `extraction.py` | `extract_all(prepared)` → records | 6 sections 1.1 and 2.2 · 7 every date with its context + chosen value and counts · 8 codes anywhere vs in 2.2 · 9 trade-name candidates · 10 summary table, followed by the warnings |
+| 3 `llm_validation.py` | `validate_all(records, prepared)` → records | 11 model and options · Pydantic JSON schema · prompt template · per file the structured LLM output (or the validation error) · **rule vs LLM table** (file, field, rule, llm, result) · status after validation · the LLM warnings |
 
 `prepare_pdf()`, `extract_record()` and `validate_record()` do the work for one file or record; the tests use these.
-
-There are three small differences from the notebook:
-- Steps 4 and 5 are logged for **every** file. The notebook shows only the BISON sheet.
-- Step 11 shows `status` instead of the `match` column, because comparing with the expected values is the job of the tests.
-- Step 12 shows the LLM validation described in §3.5, not the notebook's raw-text experiment.
 
 **`main.py`** calls `prepare_all` → `extract_all` → `validate_all` under `########## Component n` headers. It then writes `output/results.json` and `.csv`. A PDF that cannot be opened is logged with its traceback and skipped; the others continue.
 
@@ -295,7 +289,7 @@ Both `needs_review` flags are intentional. Each points to a decision that needs 
 
 ### 4.6 Logging, run information and tests
 
-- **Log file:** `logs/pipeline.log`, the same file for every script. Each run is appended under a `RUN <time> - <script>` header, so the history of runs stays in one place. Each entry starts with `timestamp | component | level | heading`, followed by the step's output exactly as the notebook prints it. The component column (`pdf_preparation`, `extraction`, `llm_validation`, `pipeline`) shows which part wrote each entry. The same output is printed on the console. When a component runs on its own, the components before it run silently, so the log shows only its own steps.
+- **Log file:** `logs/pipeline.log`, the same file for every script. Each run is appended under a `RUN <time> - <script>` header, so the history of runs stays in one place. Each entry starts with `timestamp | component | level | heading`, followed by the step's output (tables and texts). The component column (`pdf_preparation`, `extraction`, `llm_validation`, `pipeline`) shows which part wrote each entry. The same output is printed on the console. When a component runs on its own, the components before it run silently, so the log shows only its own steps.
 - **Run information** in the log: number of PDFs, the input folder, the model and options (when the LLM is used), and the paths of the results and the log.
 - **Tests** (`pytest`, 18 tests):
   - golden values for the three PDFs, checked by hand against the rendered pages, including overlay detection;
@@ -316,7 +310,7 @@ Both `needs_review` flags are intentional. Each points to a decision that needs 
 - Overlay detection assumes a *white* mask. Coloured masks and image stamps are not detected.
 - Headings must be numbered. Dates written with month names or in ISO format are not parsed. Labels cover NL/EN/DE only.
 - Hazard codes are checked for format, not against the official CLP list.
-- The LLM validation is unit-tested with a fake client. The sample log comes from an environment without Ollama, so step 12 shows `not run`. A live-model run has to be done locally.
+- The LLM validation is unit-tested with a fake client. The sample log comes from an environment without Ollama, so step 11 shows `not run`. A live-model run has to be done locally.
 - The trade-name identifier check can reject a real product name that contains a size (e.g. "Cleaner 5L"). Such a record goes to review; it is never changed.
 
 **Next steps (by priority):**

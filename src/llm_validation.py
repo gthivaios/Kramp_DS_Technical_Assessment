@@ -1,4 +1,4 @@
-"""Component 3 - LLM validation of the extracted fields: notebook section 12.
+"""Component 3 - LLM validation of the extracted fields: step 11.
 
 After the rules, a local LLM (Ollama) extracts the same three fields independently from the
 same sections of the clean text. The prompt carries the assignment's requirements, and a
@@ -179,8 +179,8 @@ def validate_record(record, text, client):
 
 
 def validate_all(records, prepared):
-    """Runs notebook step 12 on all records and logs the rule-vs-LLM comparison."""
-    log.info(f"## 12. LLM validation of the extracted fields\nmodel={MODEL}, options={OPTIONS}")
+    """Runs step 11 on all records and logs the rule-vs-LLM comparison."""
+    log.info(f"## 11. LLM validation of the extracted fields\nmodel={MODEL}, options={OPTIONS}")
     log.info("Pydantic output schema:\n" + json.dumps(SDSFields.model_json_schema(), indent=2))
     log.info("Prompt template:\n" + PROMPT)
     client = get_client()
@@ -194,8 +194,8 @@ def validate_all(records, prepared):
     for r in records:
         rows += validate_record(r, prepared[r["source_file"]]["text"], client)
     if rows:
-        log.info("## 12. Rule vs LLM\n" + table(pd.DataFrame(rows)))
-    log.info("## 12. Status after validation\n" + table(pd.DataFrame(
+        log.info("## 11. Rule vs LLM\n" + table(pd.DataFrame(rows)))
+    log.info("## 11. Status after validation\n" + table(pd.DataFrame(
         [{"file": short(r["source_file"]), "status": r["status"], "warnings": len(r["warnings"])} for r in records])))
     for r in records:
         for w in r["warnings"]:

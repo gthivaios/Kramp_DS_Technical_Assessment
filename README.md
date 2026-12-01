@@ -10,7 +10,7 @@ One command runs three components. The data passes between them in memory:
 | 2 | `src/extraction.py` | Rule-based extraction of the three fields from SDS sections 1.1 and 2.2 |
 | 3 | `src/llm_validation.py` | A local LLM (Ollama) extracts the same fields with Pydantic structured output; its answer is compared with the rules field by field |
 
-All scripts write to one log file, `logs/pipeline.log`. It follows the exploration notebook step by step (`## 1. Inventory` … `## 12. LLM validation`), with the same tables and printouts.
+All scripts write to one log file, `logs/pipeline.log`. It records every step (`## 1. Inventory` … `## 11. LLM validation`) with its tables and texts, so you can follow how each value was found.
 
 ---
 
@@ -45,7 +45,7 @@ python -m venv .venv
 pip install -r requirements.txt -r requirements-dev.txt
 ```
 
-`requirements.txt` is what the pipeline needs (PyMuPDF, pandas, Pydantic, the Ollama client). `requirements-dev.txt` adds pytest and JupyterLab, for the tests and the notebook.
+`requirements.txt` is what the pipeline needs (PyMuPDF, pandas, Pydantic, the Ollama client). `requirements-dev.txt` adds pytest, for the tests.
 
 ## 4. Add the SDS PDFs
 
@@ -85,7 +85,7 @@ This produces:
 |---|---|
 | `output/results.json` | One record per PDF: `trade_name`, `trade_name_visible_overlay`, `revision_date`, `hazard_statements`, `status`, `warnings`, `llm_validation` |
 | `output/results.csv` | The same records as a flat table |
-| `logs/pipeline.log` | The full log of the run: steps 1–12, with the tables and texts of each step. New runs are added at the end under a `RUN <time> - <script>` header |
+| `logs/pipeline.log` | The full log of the run: steps 1–11, with the tables and texts of each step. New runs are added at the end under a `RUN <time> - <script>` header |
 
 `status` is `ok`, `needs_review` (a warning was raised, e.g. an overlay or a rule/LLM disagreement) or `failed` (trade name or revision date missing).
 
@@ -94,31 +94,13 @@ This produces:
 Each component can also run on its own. It writes only its own steps to `logs/pipeline.log`, and writes no data files:
 
 ```bash
-python src/pdf_preparation.py    # component 1: steps 1–6
-python src/extraction.py         # component 2: steps 7–11
-python src/llm_validation.py     # component 3: step 12
+python src/pdf_preparation.py    # component 1: steps 1–5
+python src/extraction.py         # component 2: steps 6–10
+python src/llm_validation.py     # component 3: step 11
 ```
 
 No command-line arguments are needed; paths are relative to the repository.
 
-## 7. Run the tests
-
-```bash
-pytest
-```
-
-This runs 18 tests:
-- golden tests for the three PDFs (skipped if the PDFs are not in `data/`);
-- unit tests for the extraction rules;
-- tests for the LLM validation with a fake client, so no Ollama is needed.
-
-## 8. Open the exploration notebook (optional)
-
-```bash
-jupyter lab notebooks/01_explore_sds.ipynb
-```
-
-The notebook walks through the PDFs step by step, including rendered page images, and shows the findings behind the design. It already contains the outputs of a run.
 
 ---
 
@@ -141,14 +123,12 @@ Kramp_DS_Technical_Assessment/
 │   ├── pdf_preparation.py      # component 1
 │   ├── extraction.py           # component 2 (labels and patterns at the top)
 │   └── llm_validation.py       # component 3 (model, options, prompt and Pydantic model at the top)
-├── notebooks/01_explore_sds.ipynb
 ├── docs/DOCUMENTATION.md       # methodology, decisions and assumptions, implementation, limitations
 ├── tests/                      # pytest
 ├── data/                       # put the SDS PDFs here (not in the repository)
 ├── output/                     # results.json, results.csv (sample run included)
 ├── logs/                       # pipeline.log (sample run included)
 ├── requirements.txt
-└── requirements-dev.txt
 ```
 
 ## Documentation

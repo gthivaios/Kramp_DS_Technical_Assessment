@@ -1,4 +1,4 @@
-"""Component 1 - PDF preparation: notebook sections 1-6, logged like the notebook cell outputs.
+"""Component 1 - PDF preparation: steps 1-5, each step logged with its tables and texts.
 
 Run on its own to see the log:   python src/pdf_preparation.py
 """
@@ -98,7 +98,7 @@ def prepare_pdf(path):
 
 
 def prepare_all(pdfs):
-    """Runs notebook steps 1-6 on all PDFs and logs each step's output. Returns {file name: prepared}."""
+    """Runs steps 1-5 on all PDFs and logs each step's output. Returns {file name: prepared}."""
     docs = {}
     for p in pdfs:
         try:
@@ -121,10 +121,8 @@ def prepare_all(pdfs):
                 f"----- {name}  [sort=True]", snippet(doc[0].get_text(sort=True)), ""]
     log.info("## 2. Naive text extraction\n" + "\n".join(out))
 
-    log.info("## 3. What the page actually looks like\n(page images are shown in the notebook only)")
-
     for name, doc in docs.items():
-        log.info(f"## 4. Text spans: font, colour, position - {name}, page 1\n" + table(spans(doc[0])))
+        log.info(f"## 3. Text spans: font, colour, position - {name}, page 1\n" + table(spans(doc[0])))
 
     out = []
     for name, doc in docs.items():
@@ -137,7 +135,7 @@ def prepare_all(pdfs):
                 for r in rows:
                     where = "UNDER (hidden)" if r["seqno"] < seq else "OVER (visible)"
                     out.append(f"   {where:15} seqno={r['seqno']:<4} {r['font']:<22} {r['text']!r}")
-    log.info("## 5. Drawing order: finding overlays\n" + "\n".join(out))
+    log.info("## 4. Drawing order: finding overlays\n" + "\n".join(out))
 
     prepared = {p.name: prepare_pdf(p) for p in pdfs}
     ov = pd.DataFrame([{"file": short(n), **o} for n, p in prepared.items() for o in p["overlays"]])
@@ -145,13 +143,13 @@ def prepare_all(pdfs):
         for col in ("covered", "overlay"):
             ov[col] = ov[col].str.replace(r"\s*\d+/\d+$", "", regex=True)   # group "www.bison.net 3/13"
         grouped = ov.groupby(["file", "covered", "overlay"]).page.agg(pages="count", first="min", last="max")
-        log.info("## 5. Overlays per file\n" + table(grouped))
+        log.info("## 4. Overlays per file\n" + table(grouped))
     else:
-        log.info("## 5. Overlays per file\nno overlays")
+        log.info("## 4. Overlays per file\nno overlays")
 
     lines = [f"{n}: {len(p['text']):>6} chars, dropped invisible: {sorted(set(p['dropped_invisible']))[:4]}"
              for n, p in prepared.items()]
-    log.info("## 6. Clean text\n" + "\n".join(lines))
+    log.info("## 5. Clean text\n" + "\n".join(lines))
     return prepared
 
 
