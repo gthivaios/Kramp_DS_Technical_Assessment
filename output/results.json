@@ -12,7 +12,8 @@
     ],
     "trade_name_candidates": [
       "Super Silicone Kitchen"
-    ]
+    ],
+    "llm_validation": "not run: Ollama not available"
   },
   {
     "source_file": "assSDS-123006278.pdf",
@@ -24,7 +25,8 @@
     "warnings": [],
     "trade_name_candidates": [
       "Kroon-Oil Fuel Optimix 2T"
-    ]
+    ],
+    "llm_validation": "not run: Ollama not available"
   },
   {
     "source_file": "assSDS-128374293.pdf",
@@ -38,6 +40,7 @@
     ],
     "trade_name_candidates": [
       "BISON KIT TRANSPARANT"
-    ]
+    ],
+    "llm_validation": "not run: Ollama not available"
   }
 ]

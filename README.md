@@ -8,7 +8,7 @@ One command runs the whole pipeline. The three components pass data in memory. A
 |---|---|---|
 | 1 | `src/pdf_preparation.py` | PDF → clean text; detects distributor overlays and invisible text (notebook steps 1–6) |
 | 2 | `src/extraction.py` | Rule-based extraction of the three fields from sections 1.1 and 2.2 |
-| 3 | `src/llm_fallback.py` | Local LLM (Ollama), only when the trade name is missing or ambiguous |
+| 3 | `src/llm_validation.py` | Local LLM (Ollama) extracts the same fields with Pydantic structured output; compared with the rules |
 
 ## Quick start
 
@@ -20,11 +20,11 @@ cp /path/to/*.pdf data/
 python src/main.py               # everything → output/results.json/.csv + logs/pipeline.log
 python src/pdf_preparation.py    # only component 1 (steps 1–6), log only
 python src/extraction.py         # only component 2 (steps 7–11), log only
-python src/llm_fallback.py       # only component 3 (step 12), log only
+python src/llm_validation.py     # only component 3 (step 12), log only
 pytest
 ```
 
-The LLM step needs [Ollama](https://ollama.com) running and the model pulled (`ollama pull qwen2.5:7b-instruct`). It is only contacted when a record needs it. Model, options and `FORCE` (run the LLM on every record, for evaluation) are constants at the top of `src/llm_fallback.py`.
+The validation step needs [Ollama](https://ollama.com) running and the model pulled (`ollama pull qwen2.5:7b-instruct`). Without it, the pipeline still runs and step 12 is logged as `not run`.
 
 ## Results
 

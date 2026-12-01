@@ -7,7 +7,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import extraction as ex          # noqa: E402
-import llm_fallback as lf        # noqa: E402
+import llm_validation as lv      # noqa: E402
 import pdf_preparation as prep   # noqa: E402
 
 EXPECTED = json.loads((ROOT / "tests" / "expected.json").read_text())
@@ -55,26 +55,10 @@ def test_two_column_trade_name_excludes_ufi():
     assert ex.extract_record(_prepared(text))["trade_name"] == "Foo Cleaner 5L"
 
 
-# ---------------------------------------------------------------- LLM fallback
-GARBLED = "BISBISONCONTACTKIT TRANSPARANTKIT TR BD 100ML*6 NLFR"
-SECTION = "1.1 Productidentificatie\nHandelsnaam: BISON KIT TRANSPARANT\n1.2 Gebruik"
-
-
-def test_garbled_answer_rejected_even_when_grounded():
-    raw = f"· 1.1 Productidentificatie\n· Handelsnaam: {GARBLED}"
-    assert lf.is_grounded(GARBLED, [], raw)
-    assert lf.validate(GARBLED, [], raw) == "looks like a product identifier (pack size)"
-
-
-def test_identifier_patterns():
-    assert lf.looks_like_identifier("BIS CONTACT KIT TR BD 100ML*6 NLFR")
-    assert lf.looks_like_identifier("GRF SILICONE S-200 TR CQ 300ML*12 L001")
-    for ok in ["BISON KIT TRANSPARANT", "Super Silicone Kitchen", "Kroon-Oil Fuel Optimix 2T"]:
-        assert lf.looks_like_identifier(ok) is None, ok
-
-
-def test_answer_spanning_two_lines_not_grounded():
-    assert not lf.is_grounded("Foo Cleaner Pro", [], "Handelsnaam: Foo\nCleaner Pro")
+# ---------------------------------------------------------------- LLM validation
+TEXT = ("Afdrukdatum: 08.07.2026 herzien op: 20.04.2026\n1.1 Productidentificatie\n"
+        "Handelsnaam: BISON KIT TRANSPARANT\n1.2 Gebruik\n2.2 Etiketteringselementen\nGevarenaanduidingen\n"
+        "H225 Licht ontvlambaar\nH319 Oogirritatie\nEUH066 Huid\n2.3 Andere gevaren")
 
 
 class FakeOllama:
@@ -88,32 +72,64 @@ class FakeOllama:
 
 def _record(**kw):
     return {"source_file": "x.pdf", "trade_name": "BISON KIT TRANSPARANT", "revision_date": "20/04/2026",
-            "status": "ok", "warnings": [], "trade_name_candidates": ["BISON KIT TRANSPARANT"],
-            "trade_name_visible_overlay": "BIS CONTACT KIT TR BD 100ML*6 NLFR", **kw}
+            "hazard_statements": "H225, H319, EUH066", "status": "ok", "warnings": [], **kw}
 
 
-def test_choose_mode_uses_enum_and_rejects_overlay(monkeypatch):
-    monkeypatch.setattr(lf, "FORCE", True)
-    client = FakeOllama({"trade_name": "BIS CONTACT KIT TR BD 100ML*6 NLFR", "reason": "visible"})
-    out = lf.resolve_trade_name(_record(), SECTION, client)
-    assert client.calls[0]["format"]["properties"]["trade_name"]["enum"] == \
-           ["BISON KIT TRANSPARANT", "BIS CONTACT KIT TR BD 100ML*6 NLFR", None]
-    assert out["trade_name"] == "BISON KIT TRANSPARANT" and out["status"] == "needs_review"
+def _answer(**kw):
+    return {"trade_name": "BISON KIT TRANSPARANT", "revision_date": "20/04/2026",
+            "hazard_statements": ["H225", "H319", "EUH066"], **kw}
 
 
-def test_llm_agrees_with_rule(monkeypatch):
-    monkeypatch.setattr(lf, "FORCE", True)
-    out = lf.resolve_trade_name(_record(), SECTION, FakeOllama({"trade_name": "BISON KIT TRANSPARANT", "reason": ""}))
-    assert out["status"] == "ok"
+def test_prompt_and_schema_sent():
+    client = FakeOllama(_answer())
+    lv.validate_record(_record(), TEXT, client)
+    call = client.calls[0]
+    assert call["format"] == lv.SDSFields.model_json_schema()
+    assert call["options"]["temperature"] == 0
+    assert "Exclude UFI and other product identifiers" in call["prompt"]
+    assert "Handelsnaam: BISON KIT TRANSPARANT" in call["prompt"]       # section 1.1 is in the prompt
+    assert "20/04/2026" not in call["prompt"]                          # rule values are never shown
 
 
-def test_llm_fills_missing_name_and_flags_review():
-    rec = _record(trade_name=None, trade_name_candidates=[], trade_name_visible_overlay=None, status="failed")
-    out = lf.resolve_trade_name(rec, SECTION, FakeOllama({"trade_name": "BISON KIT TRANSPARANT", "evidence": ""}))
-    assert out["trade_name"] == "BISON KIT TRANSPARANT" and out["status"] == "needs_review"
+def test_all_fields_agree():
+    rec = _record()
+    rows = lv.validate_record(rec, TEXT, FakeOllama(_answer(hazard_statements=["H319", "H225", "EUH066"])))
+    assert [r["result"] for r in rows] == ["agree"] * 3                 # order of codes does not matter
+    assert rec["status"] == "ok"
 
 
-def test_invented_name_rejected():
-    rec = _record(trade_name=None, trade_name_candidates=[], trade_name_visible_overlay=None, status="failed")
-    out = lf.resolve_trade_name(rec, SECTION, FakeOllama({"trade_name": "Bison Universal Glue", "evidence": "?"}))
-    assert out["trade_name"] is None and "not grounded" in out["warnings"][-1]
+def test_disagreement_keeps_rule_value_and_flags_review():
+    rec = _record()
+    lv.validate_record(rec, TEXT, FakeOllama(_answer(revision_date="08/07/2026")))   # the print date
+    assert rec["revision_date"] == "20/04/2026"
+    assert rec["llm_validation"]["revision_date"] == "disagree"
+    assert rec["status"] == "needs_review"
+
+
+def test_missing_rule_value_filled_only_if_in_source():
+    rec = _record(trade_name=None, status="failed")
+    lv.validate_record(rec, TEXT, FakeOllama(_answer()))
+    assert rec["trade_name"] == "BISON KIT TRANSPARANT" and rec["status"] == "needs_review"
+    rec = _record(trade_name=None, status="failed")
+    lv.validate_record(rec, TEXT, FakeOllama(_answer(trade_name="Bison Universal Glue")))   # invented
+    assert rec["trade_name"] is None and rec["llm_validation"]["trade_name"] == "disagree"
+
+
+@pytest.mark.parametrize("bad, reason", [
+    ({"trade_name": "BIS CONTACT KIT TR BD 100ML*6 NLFR"}, "product identifier"),
+    ({"trade_name": "BISBISONCONTACTKIT TRANSPARANTKIT TR BD 100ML*6 NLFR"}, "product identifier"),
+    ({"revision_date": "2026-04-20"}, "dd/mm/yyyy"),
+    ({"revision_date": "31/02/2026"}, "dd/mm/yyyy"),
+    ({"hazard_statements": ["H225", "P210"]}, "format"),
+])
+def test_pydantic_rejects_outputs_that_break_the_requirements(bad, reason):
+    rec = _record()
+    lv.validate_record(rec, TEXT, FakeOllama(_answer(**bad)))
+    assert rec["llm_validation"].startswith("invalid") and reason in rec["llm_validation"]
+    assert rec["trade_name"] == "BISON KIT TRANSPARANT" and rec["status"] == "needs_review"
+
+
+def test_ollama_unavailable(monkeypatch):
+    monkeypatch.setattr(lv, "get_client", lambda: None)
+    recs = lv.validate_all([_record()], {"x.pdf": {"text": TEXT}})
+    assert recs[0]["llm_validation"].startswith("not run") and recs[0]["status"] == "ok"
