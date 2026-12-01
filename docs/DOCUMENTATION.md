@@ -199,15 +199,15 @@ sds-extractor/
 ├── src/
 │   ├── main.py                 # one command: runs components 1 → 2 → 3 for every PDF, writes the results
 │   ├── pdf_preparation.py      # component 1: PDF → clean text + overlays (notebook steps 1–6)
-│   ├── extraction.py           # component 2: sections + rule-based fields; configuration block at the top
-│   └── llm_fallback.py         # component 3: Ollama fallback for the trade name (choose/extract, guarded)
+│   ├── extraction.py           # component 2: sections + rule-based fields (notebook steps 7–11); config at the top
+│   └── llm_fallback.py         # component 3: Ollama fallback for the trade name (notebook step 12, guarded)
 ├── notebooks/01_explore_sds.ipynb   # step-by-step exploration behind the design
 ├── tests/                      # golden tests + unit tests per component (LLM mocked)
 ├── data/                       # input PDFs (not committed)
 ├── output/                     # results.json, results.csv
 ├── logs/                       # pipeline_<timestamp>.log (+ <component>_<timestamp>.log for single runs)
-├── requirements.txt            # pymupdf, ollama
-└── requirements-dev.txt        # pytest, jupyterlab, pandas
+├── requirements.txt            # pymupdf, pandas, ollama
+└── requirements-dev.txt        # pytest, jupyterlab
 ```
 
 ### 4.2 How to run
@@ -218,8 +218,8 @@ pip install -r requirements.txt -r requirements-dev.txt
 cp /path/to/*.pdf data/
 
 python src/main.py               # whole pipeline → output/results.json + logs/pipeline_<timestamp>.log
-python src/pdf_preparation.py    # only component 1 → logs/pdf_preparation_<timestamp>.log
-python src/extraction.py         # components 1 + 2, logging only component 2
+python src/pdf_preparation.py    # only component 1 (steps 1–6) → logs/pdf_preparation_<timestamp>.log
+python src/extraction.py         # components 1 + 2, logging only component 2 (steps 7–11)
 pytest                           # 15 tests
 ```
 
@@ -229,39 +229,22 @@ The LLM step needs Ollama running and the model pulled (`ollama pull qwen2.5:7b-
 
 ### 4.3 The three components
 
-**1. `pdf_preparation.py`** — `prepare_pdf(path)` → `{source_file, text, overlays}`
+Each component runs its steps **on all PDFs at once**, as the notebook does, and logs the same output the notebook cells show: tables are pandas DataFrames, and texts are printed as in the notebook. The log is therefore a written version of the notebook, under the same headings (`## 1. Inventory` … `## 12. LLM …`).
 
-This is the script version of notebook sections 1–6, without the page rendering (a picture is only useful in the notebook). It logs:
+| Component | Function | Notebook steps logged |
+|---|---|---|
+| 1 `pdf_preparation.py` | `prepare_all(pdfs)` → `{file: {text, overlays, dropped_invisible}}` | 1 inventory table · 2 naive text in both orders · 3 heading only (images stay in the notebook) · 4 spans table per file · 5 drawing order of the white masks on page 1 + overlays-per-file table · 6 clean-text characters and dropped spans |
+| 2 `extraction.py` | `extract_all(prepared)` → records | 7 sections 1.1 and 2.2 · 8 every date with its context + chosen value and counts · 9 codes anywhere vs in 2.2 · 10 trade-name candidates · 11 summary table, followed by the warnings |
+| 3 `llm_fallback.py` | `resolve_trade_name(record, text, client)` → record | 12 per file: whether the LLM is needed and why, mode, model and options, full prompt, raw answer, accepted or rejected (with reason), final value and status |
 
-| Notebook step | Logged |
-|---|---|
-| 1 Inventory | Pages, characters, producer/creator |
-| 2 Naive extraction | Section 1.1 in content-stream order and with `sort=True` (shows the interleaving) |
-| 4 Spans | Page-1 header spans with their y position, font, colour and text |
-| 5 Overlays | Each distinct overlay and the text it covers |
-| 6 Clean text | Every invisible span dropped; section 1.1 after cleaning |
+`prepare_pdf()` and `extract_record()` do the work for one file, without logging; the tests use these.
 
-**2. `extraction.py`** — `extract_record(prepared)` → record
+There are three small differences from the notebook:
+- Steps 4 and 5 are logged for **every** file. The notebook shows only the BISON sheet.
+- Step 11 shows `status` instead of the `match` column, because comparing with the expected values is the job of the tests.
+- Step 12 shows the safeguarded fallback described in §3.5, not the notebook's raw-text experiment.
 
-It cuts sections 1.1 and 2.2 from the clean text and extracts the three fields. It keeps the trade-name candidates and the visible overlay for component 3, and sets the status:
-- `failed`: trade name or revision date missing;
-- `needs_review`: any warning raised;
-- `ok`: neither of the above.
-
-*Logged per field:*
-- trade name: the value, the candidates and the visible overlay;
-- revision date: the value, how often it was seen, and the other dates that were ignored;
-- hazard statements: the codes, and the codes outside 2.2 that were ignored.
-
-It also logs every warning and the status.
-
-**3. `llm_fallback.py`** — `resolve_trade_name(record, text, client)` → record
-
-It decides per record whether the LLM is needed, builds a choose or extract request, calls Ollama, then validates and merges the answer by the rules in §3.5.
-
-*Logged:* whether the LLM is needed and why, the mode, model and options, **the full prompt**, the raw answer, whether it was accepted or why it was rejected, and the final value and status.
-
-**`main.py`** runs components 1 and 2 for each PDF, then component 3 for all records. It writes `output/results.json` and `.csv` and logs a summary. A failure in one PDF is logged with its traceback and that PDF is marked `failed`; the batch continues.
+**`main.py`** runs component 1 on all PDFs, then component 2, then component 3, under `########## Component n` headers. It then writes `output/results.json` and `.csv`. A PDF that cannot be opened is logged with its traceback and skipped; the others continue.
 
 ### 4.4 Output schema
 
@@ -294,7 +277,7 @@ Both `needs_review` flags are intentional. Each points to a decision that needs 
 
 ### 4.6 Logging, run information and tests
 
-- **Log file:** `logs/pipeline_<timestamp>.log`, in the format `timestamp | component | level | message`. The component column (`pdf_preparation`, `extraction`, `llm_fallback`, `pipeline`) shows which part wrote each line. Each PDF starts with a `==========` header, and the run ends with a summary of all results. The same lines are printed on the console.
+- **Log file:** `logs/pipeline_<timestamp>.log`. Each entry starts with `timestamp | component | level | heading`, followed by the step's output exactly as the notebook prints it. The component column (`pdf_preparation`, `extraction`, `llm_fallback`, `pipeline`) shows which part wrote each entry. The same output is printed on the console. A component run on its own writes `logs/<component>_<timestamp>.log` with only its own steps.
 - **Run information** in the log: number of PDFs, the input folder, the model and options (when the LLM is used), and the paths of the results and the log.
 - **Tests** (`pytest`, 15 tests):
   - golden values for the three PDFs, checked by hand against the rendered pages, including overlay detection;

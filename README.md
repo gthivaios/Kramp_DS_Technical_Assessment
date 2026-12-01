@@ -2,7 +2,7 @@
 
 A Python pipeline that extracts **trade name**, **revision date** and **hazard statements** from Safety Data Sheet PDFs. The output is JSON/CSV for import into a master data management system.
 
-One command runs the whole pipeline. The three components pass data in memory, and each one writes a clear section in one log file:
+One command runs the whole pipeline. The three components pass data in memory. The log file follows the exploration notebook step by step (`## 1. Inventory` … `## 12.`), with the same tables and printouts as the notebook cells:
 
 | Component | Script | Does |
 |---|---|---|
