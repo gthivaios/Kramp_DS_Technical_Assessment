@@ -152,6 +152,35 @@ The rule-based candidates are passed in as context, and the model must return an
 
 Points 2 and 3 are planned hardening steps; see §4.7.
 
+### 3.6 Decisions, assumptions and rationale
+
+**Design decisions**
+
+| # | Decision | Reason | Alternative considered |
+|---|---|---|---|
+| D1 | Rule-based extraction as the primary method | The fields follow a structure set by regulation (REACH Annex II, CLP). Rules are exact, reproducible, auditable and free, which matters for safety-critical data used in emergency response. | An LLM for every field: more flexible, but non-deterministic, harder to audit, and adds cost and latency. |
+| D2 | LLM only as a fallback, and only for the trade name | The trade name is the only field that may need judgement, e.g. picking the commercial name among several candidates. | No LLM at all: simpler, but fails on non-standard layouts at scale. |
+| D3 | No LLM for hazard statements | Codes have a fixed format and a regex finds them exactly. An LLM risks adding codes from its own knowledge or from component sections, dropping codes, or "correcting" suffixes. Checking its output would need the regex anyway. | An LLM to *locate* the section in unnumbered layouts. This is a future option; the codes would still come from the regex. |
+| D4 | Detect overlays from the PDF drawing order (`seqno`) | The overlay is a structural PDF problem, not a language problem. Drawing order is objective, while text-only extraction mixes the two names. | Taking the name from page 2+ headers: that fails here, because the headers are covered too. An LLM on the raw text: it returned the interleaved string (§3.5). |
+| D5 | Segment sections on the text of all pages concatenated | Sections cross page breaks (EUH066 in the BISON sheet is on page 2). | Per-page processing: misses continued sections. |
+| D6 | Labels and section patterns in `config/labels.yaml` | A new language or supplier needs a config change, not a code change. | Hard-coded patterns: faster to write, harder to maintain. |
+| D7 | Status `ok` / `needs_review` / `failed`, plus a per-field `provenance` | For master data, a flagged value is better than a silently wrong one. Provenance makes every value traceable to the source. | Output values only: smaller, but impossible to audit. |
+| D8 | JSON as the primary output, CSV as a convenience | JSON keeps lists, warnings and provenance. CSV is easy to inspect or import. | A database: unnecessary for a prototype. |
+
+**Assumptions about the data and requirements**
+
+| # | Assumption | Reason | To confirm with stakeholders |
+|---|---|---|---|
+| A1 | `trade_name` is the **manufacturer's name** from the text layer. The visible distributor overlay is stored separately in `trade_name_visible_overlay`. | The overlay contains pack size, case quantity and language variant, i.e. "other product identifiers" that the spec says to exclude. The distributor's description already exists in its own item master. | Which name should go to the MDM? Should the overlay go to a separate field? |
+| A2 | Supplementary **EUH codes** are included, even when 2.2 says *Niet van toepassing* | The field definition explicitly covers `EUH\d{3}`. | Should EUH codes share a field with H-codes, or have their own? |
+| A3 | Suffixed codes (`H361f`, `H360Fd`) are kept **as written** | "Extract the list" means without changing it; the suffix carries meaning (fertility vs development). | Keep the suffix, or normalise to three digits? |
+| A4 | Only codes in **section 2.2** count as hazard statements of the mixture | Codes in 2.1, section 3 and section 16 belong to the components. | — |
+| A5 | The revision date comes **only** from revision labels. Print, issue and "supersedes" dates are never used, not even as a fallback. | A wrong date is worse than a missing one; a missing date is flagged `failed`. | — |
+| A6 | Dates are parsed **day-first** | The documents are EU SDSs, where `dd.mm.yyyy` / `d-m-yyyy` is standard. | — |
+| A7 | One SDS = one product, and the filename identifies it | The task supplies one SDS per product. | How is the SDS-to-article link made in production? Which version or language wins when there are several? |
+| A8 | PDFs have a text layer; OCR is out of scope | All three samples are digital. | Share of scanned SDSs in the real catalogue? |
+| A9 | `needs_review` records still go to the output, with a flag | The prototype has no review workflow. | A review queue, or import with a flag? |
+
 ## 4. Implementation
 
 ### 4.1 Repository structure
@@ -259,9 +288,4 @@ Both `needs_review` flags are intentional. Each points to a decision that needs 
 5. Add OCR (Tesseract/docTR) for scanned sheets.
 6. Make output idempotent, keyed on file hash, for MDM import.
 
-**Questions for stakeholders:**
-1. Which trade name should be stored: the manufacturer's name or the distributor's overlay? Should the overlay go to a separate MDM field?
-2. Should supplementary EUH codes go in the same field as H-codes?
-3. Should suffixed codes (`H361f`) be kept as written or normalised?
-4. Which SDS wins when there are several versions or languages per article, and how is the SDS-to-article link made?
-5. How should `needs_review` records be handled: a review queue, or import with a flag?
+**Open questions for stakeholders:** see the "To confirm" column in §3.6 (A1–A3, A7–A9).
