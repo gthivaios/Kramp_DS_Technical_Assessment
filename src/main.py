@@ -4,21 +4,21 @@ Component 1  PDF preparation   (notebook steps 1-6)
 Component 2  extraction        (notebook steps 7-11)
 Component 3  LLM fallback      (notebook step 12, only if needed)
 
-Log:    logs/pipeline_<timestamp>.log
+Log:    logs/pipeline.log (shared by all scripts; each run appended under a RUN header)
 Result: output/results.json and output/results.csv
 """
 import csv, json, logging
 
 from pdf_preparation import DATA, ROOT, prepare_all, setup_logging
 from extraction import extract_all
-from llm_fallback import get_client, needs_llm, resolve_trade_name
+from llm_fallback import resolve_all
 
 OUTPUT = ROOT / "output"
 log = logging.getLogger("pipeline")
 
 
 def main():
-    log_file = setup_logging("pipeline")
+    log_file = setup_logging("main.py")
     pdfs = sorted(DATA.glob("*.pdf"))
     log.info(f"{len(pdfs)} PDF(s) in {DATA}")
 
@@ -29,10 +29,7 @@ def main():
     records = extract_all(prepared)
 
     log.info("########## Component 3 - LLM fallback")
-    log.info("## 12. LLM on the ambiguous field")
-    client = get_client() if any(needs_llm(r) for r in records) else None
-    for r in records:
-        resolve_trade_name(r, prepared[r["source_file"]]["text"], client)
+    resolve_all(records, prepared)
 
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / "results.json").write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")

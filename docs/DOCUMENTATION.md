@@ -33,7 +33,7 @@ The approach is **deterministic first, LLM as fallback**. All three fields follo
      │                          status ok / needs_review / failed
      │  3. llm_fallback.py      only if trade name missing or ambiguous (Ollama, guarded)
      ▼
- output/results.json + results.csv        logs/pipeline_<timestamp>.log
+ output/results.json + results.csv        logs/pipeline.log
 ```
 
 The design decisions came from exploring the files step by step first, in `notebooks/01_explore_sds.ipynb`.
@@ -172,7 +172,7 @@ The choose prompt lists the candidates and includes section 1.1 for context, and
 | D6 | Labels and section patterns in one configuration block at the top of `extraction.py` | Keeps all rules in one file that can be read and explained; no extra dependency. | A separate YAML config: worth it once non-developers maintain labels or many suppliers are added. |
 | D7 | Status `ok` / `needs_review` / `failed` plus `warnings` in the output; the evidence for every value in the log | For master data, a flagged value is better than a silently wrong one. The log shows where each value came from and which values were ignored. | Evidence in the output too: more traceable, but a heavier schema for the MDM import. |
 | D8 | JSON as the primary output, CSV as a convenience | JSON keeps lists and warnings. CSV is easy to inspect or import. | A database: unnecessary for a prototype. |
-| D9 | One command (`main.py`) runs the three components in memory, with one log file | No intermediate files to manage; the log shows each component's output per file, in order. Each component can still be run alone (`pdf_preparation.py`, `extraction.py`) to see only its log. | Separate scripts that hand off through files: easier to re-run single steps, but more files and commands. |
+| D9 | One command (`main.py`) runs the three components in memory, with one log file | No intermediate files to manage; the log shows each component's output per file, in order. Each component can still be run alone (`pdf_preparation.py`, `extraction.py`, `llm_fallback.py`) to see only its own steps, in the same log file. | Separate scripts that hand off through files: easier to re-run single steps, but more files and commands. |
 | D10 | The LLM chooses among candidates through a schema `enum` | Makes merged or invented names impossible in the common ambiguous case (§3.5). | Free generation with grounding only: this let the garbled string through. |
 | D11 | Short scripts with constants at the top instead of command-line options | The task is a prototype; fixed paths (`data/`, `logs/`, `output/`) and a few constants (`MODEL`, `FORCE`, labels) are easier to read than option parsing. | `argparse` options: useful once others run it in different setups. |
 
@@ -205,7 +205,7 @@ sds-extractor/
 ├── tests/                      # golden tests + unit tests per component (LLM mocked)
 ├── data/                       # input PDFs (not committed)
 ├── output/                     # results.json, results.csv
-├── logs/                       # pipeline_<timestamp>.log (+ <component>_<timestamp>.log for single runs)
+├── logs/                       # pipeline.log: one log for all scripts, each run appended under a RUN header
 ├── requirements.txt            # pymupdf, pandas, ollama
 └── requirements-dev.txt        # pytest, jupyterlab
 ```
@@ -217,13 +217,14 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 cp /path/to/*.pdf data/
 
-python src/main.py               # whole pipeline → output/results.json + logs/pipeline_<timestamp>.log
-python src/pdf_preparation.py    # only component 1 (steps 1–6) → logs/pdf_preparation_<timestamp>.log
-python src/extraction.py         # components 1 + 2, logging only component 2 (steps 7–11)
+python src/main.py               # whole pipeline (steps 1–12) → output/results.json + logs/pipeline.log
+python src/pdf_preparation.py    # only component 1 (steps 1–6)
+python src/extraction.py         # runs 1 + 2, logs only component 2 (steps 7–11)
+python src/llm_fallback.py       # runs 1 + 2 + 3, logs only component 3 (step 12)
 pytest                           # 15 tests
 ```
 
-No arguments are needed: paths are relative to the repository, so the commands work from any folder. Running a single component writes only its log, no data files.
+No arguments are needed: paths are relative to the repository, so the commands work from any folder. All scripts write to the same `logs/pipeline.log`, and each run is appended under a `RUN <time> - <script>` header. Only `main.py` writes the results; a single component writes only to the log.
 
 The LLM step needs Ollama running and the model pulled (`ollama pull qwen2.5:7b-instruct`). If no record needs the LLM, Ollama is not contacted. If a record needs it and Ollama is not available, this is logged as an error and the record keeps its rule value. Model, options and `FORCE` are constants at the top of `llm_fallback.py`.
 
@@ -235,16 +236,16 @@ Each component runs its steps **on all PDFs at once**, as the notebook does, and
 |---|---|---|
 | 1 `pdf_preparation.py` | `prepare_all(pdfs)` → `{file: {text, overlays, dropped_invisible}}` | 1 inventory table · 2 naive text in both orders · 3 heading only (images stay in the notebook) · 4 spans table per file · 5 drawing order of the white masks on page 1 + overlays-per-file table · 6 clean-text characters and dropped spans |
 | 2 `extraction.py` | `extract_all(prepared)` → records | 7 sections 1.1 and 2.2 · 8 every date with its context + chosen value and counts · 9 codes anywhere vs in 2.2 · 10 trade-name candidates · 11 summary table, followed by the warnings |
-| 3 `llm_fallback.py` | `resolve_trade_name(record, text, client)` → record | 12 per file: whether the LLM is needed and why, mode, model and options, full prompt, raw answer, accepted or rejected (with reason), final value and status |
+| 3 `llm_fallback.py` | `resolve_all(records, prepared)` → records | 12 per file: whether the LLM is needed and why, mode, model and options, full prompt, raw answer, accepted or rejected (with reason), final value and status |
 
-`prepare_pdf()` and `extract_record()` do the work for one file, without logging; the tests use these.
+`prepare_pdf()`, `extract_record()` and `resolve_trade_name()` do the work for one file or record; the tests use these.
 
 There are three small differences from the notebook:
 - Steps 4 and 5 are logged for **every** file. The notebook shows only the BISON sheet.
 - Step 11 shows `status` instead of the `match` column, because comparing with the expected values is the job of the tests.
 - Step 12 shows the safeguarded fallback described in §3.5, not the notebook's raw-text experiment.
 
-**`main.py`** runs component 1 on all PDFs, then component 2, then component 3, under `########## Component n` headers. It then writes `output/results.json` and `.csv`. A PDF that cannot be opened is logged with its traceback and skipped; the others continue.
+**`main.py`** calls `prepare_all` → `extract_all` → `resolve_all` under `########## Component n` headers. It then writes `output/results.json` and `.csv`. A PDF that cannot be opened is logged with its traceback and skipped; the others continue.
 
 ### 4.4 Output schema
 
@@ -277,7 +278,7 @@ Both `needs_review` flags are intentional. Each points to a decision that needs 
 
 ### 4.6 Logging, run information and tests
 
-- **Log file:** `logs/pipeline_<timestamp>.log`. Each entry starts with `timestamp | component | level | heading`, followed by the step's output exactly as the notebook prints it. The component column (`pdf_preparation`, `extraction`, `llm_fallback`, `pipeline`) shows which part wrote each entry. The same output is printed on the console. A component run on its own writes `logs/<component>_<timestamp>.log` with only its own steps.
+- **Log file:** `logs/pipeline.log`, the same file for every script. Each run is appended under a `RUN <time> - <script>` header, so the history of runs stays in one place. Each entry starts with `timestamp | component | level | heading`, followed by the step's output exactly as the notebook prints it. The component column (`pdf_preparation`, `extraction`, `llm_fallback`, `pipeline`) shows which part wrote each entry. The same output is printed on the console. When a component runs on its own, the components before it run silently, so the log shows only its own steps.
 - **Run information** in the log: number of PDFs, the input folder, the model and options (when the LLM is used), and the paths of the results and the log.
 - **Tests** (`pytest`, 15 tests):
   - golden values for the three PDFs, checked by hand against the rendered pages, including overlay detection;

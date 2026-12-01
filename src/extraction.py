@@ -132,6 +132,6 @@ def extract_all(prepared):
 
 if __name__ == "__main__":
     from pdf_preparation import DATA, prepare_all, setup_logging
-    setup_logging("extraction")
+    setup_logging("extraction.py")
     logging.getLogger("pdf_preparation").setLevel(logging.WARNING)   # show only this component
     extract_all(prepare_all(sorted(DATA.glob("*.pdf"))))

@@ -1,4 +1,6 @@
-"""Component 3 - LLM fallback for the trade name (Ollama, local).
+"""Component 3 - LLM fallback for the trade name (Ollama, local): notebook section 12.
+
+Run on its own (with preparation + extraction) to see the log:   python src/llm_fallback.py
 
 Used only when the rules found no trade name, or found disagreeing candidates
 (or for every record when FORCE = True). Safeguards:
@@ -123,6 +125,15 @@ def resolve_trade_name(record, text, client):
     return record
 
 
+def resolve_all(records, prepared):
+    """Runs notebook step 12 on all records; contacts Ollama only if a record needs it."""
+    log.info("## 12. LLM on the ambiguous field")
+    client = get_client() if any(needs_llm(r) for r in records) else None
+    for r in records:
+        resolve_trade_name(r, prepared[r["source_file"]]["text"], client)
+    return records
+
+
 def get_client():
     try:
         import ollama
@@ -131,3 +142,13 @@ def get_client():
     except Exception as exc:
         log.error(f"Ollama or model {MODEL!r} not available: {exc}")
         return None
+
+
+if __name__ == "__main__":
+    from pdf_preparation import DATA, prepare_all, setup_logging
+    from extraction import extract_all
+    setup_logging("llm_fallback.py")
+    for quiet in ("pdf_preparation", "extraction"):                  # show only this component
+        logging.getLogger(quiet).setLevel(logging.ERROR)
+    prepared = prepare_all(sorted(DATA.glob("*.pdf")))
+    resolve_all(extract_all(prepared), prepared)

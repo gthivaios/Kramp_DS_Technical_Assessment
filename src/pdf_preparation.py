@@ -155,14 +155,16 @@ def prepare_all(pdfs):
     return prepared
 
 
-def setup_logging(name):
+def setup_logging(script):
+    """All scripts write to the same log file; each run is appended under its own header."""
     LOGS.mkdir(exist_ok=True)
-    path = LOGS / f"{name}_{datetime.now():%Y%m%dT%H%M%S}.log"
+    path = LOGS / "pipeline.log"
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(name)s | %(levelname)s | %(message)s",
-                        handlers=[logging.FileHandler(path, encoding="utf-8"), logging.StreamHandler()])
+                        handlers=[logging.FileHandler(path, mode="a", encoding="utf-8"), logging.StreamHandler()])
+    logging.getLogger("pipeline").info(f"{'=' * 30} RUN {datetime.now():%Y-%m-%d %H:%M:%S} - {script} {'=' * 30}")
     return path
 
 
 if __name__ == "__main__":
-    setup_logging("pdf_preparation")
+    setup_logging("pdf_preparation.py")
     prepare_all(sorted(DATA.glob("*.pdf")))

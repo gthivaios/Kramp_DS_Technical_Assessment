@@ -2,7 +2,7 @@
 
 A Python pipeline that extracts **trade name**, **revision date** and **hazard statements** from Safety Data Sheet PDFs. The output is JSON/CSV for import into a master data management system.
 
-One command runs the whole pipeline. The three components pass data in memory. The log file follows the exploration notebook step by step (`## 1. Inventory` … `## 12.`), with the same tables and printouts as the notebook cells:
+One command runs the whole pipeline. The three components pass data in memory. All scripts write to one log file, `logs/pipeline.log`, which follows the exploration notebook step by step (`## 1. Inventory` … `## 12.`), with the same tables and printouts as the notebook cells:
 
 | Component | Script | Does |
 |---|---|---|
@@ -17,8 +17,10 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 cp /path/to/*.pdf data/
 
-python src/main.py               # everything → output/results.json/.csv + logs/pipeline_<timestamp>.log
-python src/pdf_preparation.py    # only component 1, log only
+python src/main.py               # everything → output/results.json/.csv + logs/pipeline.log
+python src/pdf_preparation.py    # only component 1 (steps 1–6), log only
+python src/extraction.py         # only component 2 (steps 7–11), log only
+python src/llm_fallback.py       # only component 3 (step 12), log only
 pytest
 ```
 
