@@ -1,0 +1,184 @@
+2026-12-01 11:46:51,457 | pipeline        | INFO    | 3 PDF(s) in /home/claude/sds-extractor/data
+2026-12-01 11:46:51,457 | pipeline        | INFO    | ========== assSDS-120636860.pdf
+2026-12-01 11:46:51,498 | pdf_preparation | INFO    | [assSDS-120636860.pdf] inventory: 10 pages, 21709 chars, producer='iText® Core 8.0.5 (production version) ©2000-2024 Apryse Group NV, Bison International B.V. en UHU GmbH & Co. KG (tezamen Bolton Adhesives)', creator=''
+2026-12-01 11:46:51,501 | pdf_preparation | INFO    | [assSDS-120636860.pdf] naive text (stream order):
+1.1 Productidentificatie
+· Handelsnaam: Super Silicone Kitchen
+· 1.2 Relevant geïdentificeerd gebruik van de stof of het mengsel en ontraden gebruik
+Geen verdere relevante informatie verkrijgbaar.
+· Toepassing van de stof / van de bereiding Afdichtingsmiddel
+· 1.3 Details betreffende de verstrekker 
+2026-12-01 11:46:51,513 | pdf_preparation | INFO    | [assSDS-120636860.pdf] naive text (sort=True):
+1.1 Productidentificatie
+                        · Handelsnaam: GRFSuperSILICONESilicone S-200KitchenTR CQ 300ML*12 L001
+                        · 1.2 Relevant geïdentificeerd gebruik van de stof of het mengsel en ontraden gebruik
+              Geen verdere relevante informatie verkrijgbaar.
+       
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=80 Arial #000000 'Bladzijde: 1/10'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=92 Arial,Bold #000000 'Veiligheidsinformatieblad'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=108 Arial,Bold #000000 'volgens Verordening (EG) nr. 1907/2006, Artikel 31'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=127 Arial #000000 'Afdrukdatum: 15.07.2026'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=127 Arial #000000 'herzien op: 15.07.2026'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=127 Arial #000000 'Versienummer 24 (vervangt versie 23)'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=155 Arial,Bold #400040 'RUBRIEK 1: Identificatie van de stof of het mengsel en van de'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=169 Arial,Bold #400040 'vennootschap/onderneming'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=191 Arial #000000 '· '
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=191 Arial,Bold #000000 '1.1 Productidentificatie'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=209 Arial #000000 '· '
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=209 Arial,Bold #000000 'Handelsnaam:'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=209 Arial,Bold #000000 'Super Silicone Kitchen'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=220 Arial #000000 '· '
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=221 Arial,Bold #000000 '1.2 Relevant geïdentificeerd gebruik van de stof of het mengsel en ontraden gebruik'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=232 Arial #000000 'Geen verdere relevante informatie verkrijgbaar.'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=243 Arial #000000 '· '
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=244 Arial,Bold #000000 'Toepassing van de stof / van de bereiding'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=244 Arial #000000 ' Afdichtingsmiddel'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=206 Helvetica #000000 'GRF SILICONE S-200 TR CQ 300ML*12 L001'
+2026-12-01 11:46:51,517 | pdf_preparation | INFO    | [assSDS-120636860.pdf] span y=54 Helvetica-Bold #ffffff '6315510 - GRF SILICONE S-200 TR CQ 300ML*12 L001'
+2026-12-01 11:46:51,726 | pdf_preparation | INFO    | [assSDS-120636860.pdf] overlay: 'www.griffon.eu' covers '63.0'
+2026-12-01 11:46:51,726 | pdf_preparation | INFO    | [assSDS-120636860.pdf] overlay: 'GRF SILICONE S-200 TR CQ 300ML*12 L001' covers 'Handelsnaam:Super Silicone Kitchen'
+2026-12-01 11:46:51,726 | pdf_preparation | INFO    | [assSDS-120636860.pdf] clean text, section 1.1:
+1.1 Productidentificatie
+· Handelsnaam: Super Silicone Kitchen
+· 1.2 Relevant geïdentificeerd gebruik van de stof of het mengsel en ontraden gebruik
+Geen verdere relevante informatie verkrijgbaar.
+· Toepassing van de stof / van de bereiding Afdichtingsmiddel
+· 1.3 Details betreffende de verstrekker 
+2026-12-01 11:46:51,727 | extraction      | INFO    | [assSDS-120636860.pdf] trade_name = 'Super Silicone Kitchen'  (candidates ['Super Silicone Kitchen'], visible overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001')
+2026-12-01 11:46:51,731 | extraction      | INFO    | [assSDS-120636860.pdf] revision_date = '15/07/2026'  (seen 10x; other dates ignored: ['15/07/2026'])
+2026-12-01 11:46:51,732 | extraction      | INFO    | [assSDS-120636860.pdf] hazard_statements = ['EUH208', 'EUH210']  (codes outside 2.2 ignored: ['H304', 'H226', 'H315', 'H319', 'H314', 'H302', 'H317', 'H351', 'H318', 'H335'])
+2026-12-01 11:46:51,732 | extraction      | WARNING | [assSDS-120636860.pdf] trade name is covered by distributor overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001'; returned the manufacturer name
+2026-12-01 11:46:51,732 | extraction      | WARNING | [assSDS-120636860.pdf] hazard statements 'not applicable' but supplementary codes ['EUH208', 'EUH210'] present; included
+2026-12-01 11:46:51,732 | extraction      | INFO    | [assSDS-120636860.pdf] status = needs_review
+2026-12-01 11:46:51,732 | pipeline        | INFO    | ========== assSDS-123006278.pdf
+2026-12-01 11:46:51,758 | pdf_preparation | INFO    | [assSDS-123006278.pdf] inventory: 15 pages, 36042 chars, producer='', creator='Microsoft Office Word'
+2026-12-01 11:46:51,759 | pdf_preparation | INFO    | [assSDS-123006278.pdf] naive text (stream order):
+1.10
+21-7-2026 (Datum herziening)
+21-7-2026 (Afdrukdatum)
+NL (Nederlands)
+1/15
+RUBRIEK 1: Identificatie van de stof of het mengsel en van de vennootschap/onderneming
+1.1. Productidentificatie
+Productvorm
+: Mengsel
+Handelsnaam
+: Kroon-Oil Fuel Optimix 2T
+UFI
+: F880-50PP-P00D-6M85
+Productcode
+: 98.60.
+2026-12-01 11:46:51,771 | pdf_preparation | INFO    | [assSDS-123006278.pdf] naive text (sort=True):
+1.10
+
+
+
+RUBRIEK 1: Identificatie van de stof of het mengsel en van de vennootschap/onderneming
+
+1.1. Productidentificatie
+
+Productvorm                                                                 : Mengsel
+Handelsnaam                                                               :  Kroon-Oil Fuel
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=36 Arial-BoldMT #000000 'Kroon-Oil Fuel Optimix 2T'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=57 ArialMT #000000 'Veiligheidsinformatieblad'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=74 ArialMT #000000 'volgens de REACH-verordening (EC) 1907/2006 zoals gewijzigd bij Verordening (EU) 2020/878'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=82 ArialMT #000000 'Datum van uitgave: 22-11-2018   Datum herziening: 21-7-2026   Vervangt versie van: 7-12-2023   Versie: 1.10'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=120 Arial-BoldMT #ffffff 'RUBRIEK 1: Identificatie van de stof of het mengsel en van de vennootschap/onderneming'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=143 Arial-BoldMT #0070c0 '1.1. Productidentificatie'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=162 ArialMT #000000 'Productvorm'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=162 ArialMT #000000 ':'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=162 ArialMT #000000 'Mengsel'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=173 ArialMT #000000 'Handelsnaam'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=173 ArialMT #000000 ':'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=173 ArialMT #000000 'Kroon-Oil Fuel Optimix 2T'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=184 ArialMT #000000 'UFI'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=184 ArialMT #000000 ':'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=184 ArialMT #000000 'F880-50PP-P00D-6M85'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=195 ArialMT #000000 'Productcode'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=195 ArialMT #000000 ':'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=195 ArialMT #000000 '98.60.01'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=206 ArialMT #000000 'Productgroep'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=206 ArialMT #000000 ':'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=206 ArialMT #000000 'Handelsproduct'
+2026-12-01 11:46:51,971 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=225 Arial-BoldMT #0070c0 '1.2. Relevant geïdentificeerd gebruik van de stof of het mengsel en ontraden gebruik'
+2026-12-01 11:46:51,972 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=244 Arial-BoldMT #0070c0 'Relevant geïdentificeerd gebruik'
+2026-12-01 11:46:51,972 | pdf_preparation | INFO    | [assSDS-123006278.pdf] span y=258 ArialMT #000000 'Bestemd voor het grote publiek'
+2026-12-01 11:46:52,343 | pdf_preparation | INFO    | [assSDS-123006278.pdf] clean text, section 1.1:
+1.10
+21-7-2026 (Datum herziening)
+21-7-2026 (Afdrukdatum)
+NL (Nederlands)
+1/15
+RUBRIEK 1: Identificatie van de stof of het mengsel en van de vennootschap/onderneming
+1.1. Productidentificatie
+Productvorm
+: Mengsel
+Handelsnaam
+: Kroon-Oil Fuel Optimix 2T
+UFI
+: F880-50PP-P00D-6M85
+Productcode
+: 98.60.
+2026-12-01 11:46:52,344 | extraction      | INFO    | [assSDS-123006278.pdf] trade_name = 'Kroon-Oil Fuel Optimix 2T'  (candidates ['Kroon-Oil Fuel Optimix 2T'], visible overlay None)
+2026-12-01 11:46:52,349 | extraction      | INFO    | [assSDS-123006278.pdf] revision_date = '21/07/2026'  (seen 16x; other dates ignored: ['07/12/2023', '21/07/2026', '22/11/2018'])
+2026-12-01 11:46:52,349 | extraction      | INFO    | [assSDS-123006278.pdf] hazard_statements = ['H224', 'H304', 'H315', 'H336', 'H411']  (codes outside 2.2 ignored: ['EUH066'])
+2026-12-01 11:46:52,349 | extraction      | INFO    | [assSDS-123006278.pdf] status = ok
+2026-12-01 11:46:52,349 | pipeline        | INFO    | ========== assSDS-128374293.pdf
+2026-12-01 11:46:52,388 | pdf_preparation | INFO    | [assSDS-128374293.pdf] inventory: 13 pages, 27892 chars, producer='iText® Core 8.0.5 (production version) ©2000-2024 Apryse Group NV, Bison International B.V. en UHU GmbH & Co. KG (tezamen Bolton Adhesives)', creator=''
+2026-12-01 11:46:52,392 | pdf_preparation | INFO    | [assSDS-128374293.pdf] naive text (stream order):
+1.1 Productidentificatie
+· Handelsnaam: BISON KIT TRANSPARANT
+· 1.2 Relevant geïdentificeerd gebruik van de stof of het mengsel en ontraden gebruik
+Geen verdere relevante informatie verkrijgbaar.
+· Toepassing van de stof / van de bereiding Kleefstof
+· 1.3 Details betreffende de verstrekker van het v
+2026-12-01 11:46:52,404 | pdf_preparation | INFO    | [assSDS-128374293.pdf] naive text (sort=True):
+1.1 Productidentificatie
+                        · Handelsnaam: BISBISONCONTACTKIT TRANSPARANTKIT TR BD 100ML*6 NLFR
+                        · 1.2 Relevant geïdentificeerd gebruik van de stof of het mengsel en ontraden gebruik
+              Geen verdere relevante informatie verkrijgbaar.
+           
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=80 Arial #000000 'Bladzijde: 1/13'
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=92 Arial,Bold #000000 'Veiligheidsinformatieblad'
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=108 Arial,Bold #000000 'volgens Verordening (EG) nr. 1907/2006, Artikel 31'
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=127 Arial #000000 'Afdrukdatum: 08.07.2026'
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=127 Arial #000000 'herzien op: 20.04.2026'
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=127 Arial #000000 'Versienummer 43 (vervangt versie 42)'
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=155 Arial,Bold #400040 'RUBRIEK 1: Identificatie van de stof of het mengsel en van de'
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=169 Arial,Bold #400040 'vennootschap/onderneming'
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=191 Arial #000000 '· '
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=191 Arial,Bold #000000 '1.1 Productidentificatie'
+2026-12-01 11:46:52,414 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=209 Arial #000000 '· '
+2026-12-01 11:46:52,415 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=209 Arial,Bold #000000 'Handelsnaam:'
+2026-12-01 11:46:52,415 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=209 Arial,Bold #000000 'BISON KIT TRANSPARANT'
+2026-12-01 11:46:52,415 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=220 Arial #000000 '· '
+2026-12-01 11:46:52,415 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=221 Arial,Bold #000000 '1.2 Relevant geïdentificeerd gebruik van de stof of het mengsel en ontraden gebruik'
+2026-12-01 11:46:52,415 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=232 Arial #000000 'Geen verdere relevante informatie verkrijgbaar.'
+2026-12-01 11:46:52,415 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=243 Arial #000000 '· '
+2026-12-01 11:46:52,415 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=244 Arial,Bold #000000 'Toepassing van de stof / van de bereiding'
+2026-12-01 11:46:52,415 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=244 Arial #000000 ' Kleefstof'
+2026-12-01 11:46:52,415 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=206 Helvetica #000000 'BIS CONTACT KIT TR BD 100ML*6 NLFR'
+2026-12-01 11:46:52,415 | pdf_preparation | INFO    | [assSDS-128374293.pdf] span y=54 Helvetica-Bold #ffffff '6305943 - BIS CONTACT KIT TR BD 100ML*6 NLFR'
+2026-12-01 11:46:52,696 | pdf_preparation | INFO    | [assSDS-128374293.pdf] overlay: 'BIS CONTACT KIT TR BD 100ML*6 NLFR' covers 'Handelsnaam:BISON KIT TRANSPARANT'
+2026-12-01 11:46:52,696 | pdf_preparation | INFO    | [assSDS-128374293.pdf] overlay: 'www.bison.net' covers '63.0'
+2026-12-01 11:46:52,696 | pdf_preparation | INFO    | [assSDS-128374293.pdf] clean text, section 1.1:
+1.1 Productidentificatie
+· Handelsnaam: BISON KIT TRANSPARANT
+· 1.2 Relevant geïdentificeerd gebruik van de stof of het mengsel en ontraden gebruik
+Geen verdere relevante informatie verkrijgbaar.
+· Toepassing van de stof / van de bereiding Kleefstof
+· 1.3 Details betreffende de verstrekker van het v
+2026-12-01 11:46:52,697 | extraction      | INFO    | [assSDS-128374293.pdf] trade_name = 'BISON KIT TRANSPARANT'  (candidates ['BISON KIT TRANSPARANT'], visible overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR')
+2026-12-01 11:46:52,700 | extraction      | INFO    | [assSDS-128374293.pdf] revision_date = '20/04/2026'  (seen 13x; other dates ignored: ['08/07/2026'])
+2026-12-01 11:46:52,701 | extraction      | INFO    | [assSDS-128374293.pdf] hazard_statements = ['H225', 'H319', 'H336', 'EUH066']  (codes outside 2.2 ignored: ['H361f', 'H400', 'H410', 'H317'])
+2026-12-01 11:46:52,701 | extraction      | WARNING | [assSDS-128374293.pdf] trade name is covered by distributor overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR'; returned the manufacturer name
+2026-12-01 11:46:52,701 | extraction      | INFO    | [assSDS-128374293.pdf] status = needs_review
+2026-12-01 11:46:52,701 | pipeline        | INFO    | ========== LLM fallback
+2026-12-01 11:46:52,701 | llm_fallback    | INFO    | [assSDS-120636860.pdf] LLM not needed; rule value 'Super Silicone Kitchen' kept
+2026-12-01 11:46:52,701 | llm_fallback    | INFO    | [assSDS-123006278.pdf] LLM not needed; rule value 'Kroon-Oil Fuel Optimix 2T' kept
+2026-12-01 11:46:52,701 | llm_fallback    | INFO    | [assSDS-128374293.pdf] LLM not needed; rule value 'BISON KIT TRANSPARANT' kept
+2026-12-01 11:46:52,701 | pipeline        | INFO    | ========== summary
+2026-12-01 11:46:52,701 | pipeline        | INFO    | assSDS-120636860.pdf: 'Super Silicone Kitchen' | 15/07/2026 | EUH208, EUH210 | needs_review
+2026-12-01 11:46:52,701 | pipeline        | INFO    | assSDS-123006278.pdf: 'Kroon-Oil Fuel Optimix 2T' | 21/07/2026 | H224, H304, H315, H336, H411 | ok
+2026-12-01 11:46:52,701 | pipeline        | INFO    | assSDS-128374293.pdf: 'BISON KIT TRANSPARANT' | 20/04/2026 | H225, H319, H336, EUH066 | needs_review
+2026-12-01 11:46:52,701 | pipeline        | INFO    | results: /home/claude/sds-extractor/output/results.json, log: /home/claude/sds-extractor/logs/pipeline_20261201T114651.log

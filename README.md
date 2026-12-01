@@ -2,13 +2,13 @@
 
 A Python pipeline that extracts **trade name**, **revision date** and **hazard statements** from Safety Data Sheet PDFs. The output is JSON/CSV for import into a master data management system.
 
-The pipeline has three components. Each one writes its own log file:
+One command runs the whole pipeline. The three components pass data in memory, and each one writes a clear section in one log file:
 
-| Step | Script | Input → output |
+| Component | Script | Does |
 |---|---|---|
-| 1 | `src/pdf_preparation.py` | `data/*.pdf` → `prepared/*.json` + page previews (notebook steps 1–6: inventory, naive text, rendering, spans, overlays, clean text) |
-| 2 | `src/extraction.py` | `prepared/*.json` → `output/extracted.json` / `.csv` (rule-based) |
-| 3 | `src/llm_fallback.py` | `output/extracted.json` → `output/final.json` / `.csv` (LLM only for ambiguous trade names) |
+| 1 | `src/pdf_preparation.py` | PDF → clean text; detects distributor overlays and invisible text (notebook steps 1–6) |
+| 2 | `src/extraction.py` | Rule-based extraction of the three fields from sections 1.1 and 2.2 |
+| 3 | `src/llm_fallback.py` | Local LLM (Ollama), only when the trade name is missing or ambiguous |
 
 ## Quick start
 
@@ -16,13 +16,13 @@ The pipeline has three components. Each one writes its own log file:
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 cp /path/to/*.pdf data/
-./run_pipeline.sh          # steps 1 → 2 → 3, logs in logs/<step>_<run_id>.log
+
+python src/main.py               # everything → output/results.json/.csv + logs/pipeline_<timestamp>.log
+python src/pdf_preparation.py    # only component 1, log only
 pytest
 ```
 
-The LLM step needs [Ollama](https://ollama.com) running and the model pulled (`ollama pull qwen2.5:7b-instruct`). Options:
-- `--force` runs the LLM on every record, for evaluation;
-- `--dry-run` only logs the prompts.
+The LLM step needs [Ollama](https://ollama.com) running and the model pulled (`ollama pull qwen2.5:7b-instruct`). It is only contacted when a record needs it. Model, options and `FORCE` (run the LLM on every record, for evaluation) are constants at the top of `src/llm_fallback.py`.
 
 ## Results
 

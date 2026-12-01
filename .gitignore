@@ -4,5 +4,3 @@ __pycache__/
 .ipynb_checkpoints/
 # SDS PDFs are supplied by the company; not committed by default
 data/*.pdf
-# intermediate output of step 1 (re-created on every run)
-prepared/

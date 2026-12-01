@@ -25,16 +25,15 @@ This task covers a small part of that: building a reusable Python pipeline that 
 The approach is **deterministic first, LLM as fallback**. All three fields follow the structure the regulation prescribes (REACH Annex II, CLP), so rules are accurate, fast, reproducible and auditable. That matters for data used in emergency response. An LLM is kept only for the one field that may need judgement, and it runs behind validation and grounding checks.
 
 ```
+ python src/main.py          (one command; data passes between components in memory)
+
  data/*.pdf
      │  1. pdf_preparation.py   PyMuPDF: clean text, remove overlays & invisible text
-     ▼
- prepared/*.json
      │  2. extraction.py        sections 1.1 / 2.2 → trade name, revision date, hazard codes
-     ▼                          status ok / needs_review / failed
- output/extracted.json
+     │                          status ok / needs_review / failed
      │  3. llm_fallback.py      only if trade name missing or ambiguous (Ollama, guarded)
      ▼
- output/final.json + final.csv          each step → logs/<step>_<run_id>.log
+ output/results.json + results.csv        logs/pipeline_<timestamp>.log
 ```
 
 The design decisions came from exploring the files step by step first, in `notebooks/01_explore_sds.ipynb`.
@@ -101,7 +100,7 @@ The sheets contain several dates that are easy to confuse:
 **Rules:**
 1. Only **revision labels** are used. Print, issue and "supersedes" dates are never used, not even as a fallback.
 2. Both label orders are matched: `Label: date` and `date (Label)`, as in the Kroon footer `21-7-2026 (Datum herziening)`.
-3. Accepted formats are `dd.mm.yyyy`, `d-m-yyyy`, `dd/mm/yyyy` and ISO `yyyy-mm-dd`. Dates are parsed **day-first** (EU documents) and rejected if invalid, e.g. 31.02.
+3. Accepted formats are `dd.mm.yyyy`, `d-m-yyyy` and `dd/mm/yyyy`. Dates are parsed **day-first** (EU documents) and rejected if invalid, e.g. 31.02.
 4. The revision date repeats in every page header, so the **most frequent** value is chosen. If values conflict, a warning is raised.
 5. Output is normalised to `dd/mm/yyyy`.
 
@@ -123,7 +122,7 @@ Codes are de-duplicated and keep the order they appear in the document.
 
 ### 3.5 LLM as fallback mechanism
 
-**When it runs.** Only for the trade name, and only when the rules find no value or find disagreeing candidates. `--force` runs it on every record for evaluation. On the three sample files the rules resolve every field, so in a normal run the LLM is not triggered, and Ollama is not even contacted.
+**When it runs.** Only for the trade name, and only when the rules find no value or find disagreeing candidates. Setting `FORCE = True` in `llm_fallback.py` runs it on every record, for evaluation. On the three sample files the rules resolve every field, so in a normal run the LLM is not triggered, and Ollama is not even contacted.
 
 **Why not use an LLM for everything:**
 - The fields follow a prescribed structure, so rules are accurate here.
@@ -150,7 +149,7 @@ Codes are de-duplicated and keep the order they appear in the document.
 3. **Grounding.** In choose mode the answer must be one of the candidates. In extract mode it must appear within **one line** of the section text, so names stitched together across lines are rejected.
 4. **Post-validation.** An answer that looks like an article description is rejected, whatever mode it came from. The checks are: pack size (`\d+ML`, `5L`, `KG`), multiplier (`*6`, `x12`), concatenated language codes (`NLFR`), digit runs of 6 or more, and `UFI`.
 5. **Rules win.** The rule value is never overwritten.
-   - An accepted LLM value only fills a *missing* name, with `provenance.method = "llm"` and status `needs_review`.
+   - An accepted LLM value only fills a *missing* name, with the warning "trade name filled by LLM; confirm" and status `needs_review`.
    - If the LLM disagrees with the rule value, the disagreement is logged and flagged `needs_review`.
 
 **Prompt design.** Each prompt is a short task statement plus explicit rules:
@@ -171,10 +170,11 @@ The choose prompt lists the candidates and includes section 1.1 for context, and
 | D4 | Detect overlays from the PDF drawing order (`seqno`) | The overlay is a structural PDF problem, not a language problem. Drawing order is objective, while text-only extraction mixes the two names. | Taking the name from page 2+ headers: that fails here, because the headers are covered too. An LLM on the raw text: it returned the interleaved string (§3.5). |
 | D5 | Segment sections on the text of all pages concatenated | Sections cross page breaks (EUH066 in the BISON sheet is on page 2). | Per-page processing: misses continued sections. |
 | D6 | Labels and section patterns in one configuration block at the top of `extraction.py` | Keeps all rules in one file that can be read and explained; no extra dependency. | A separate YAML config: worth it once non-developers maintain labels or many suppliers are added. |
-| D7 | Status `ok` / `needs_review` / `failed`, plus a per-field `provenance` | For master data, a flagged value is better than a silently wrong one. Provenance makes every value traceable to the source. | Output values only: smaller, but impossible to audit. |
-| D8 | JSON as the primary output, CSV as a convenience | JSON keeps lists, warnings and provenance. CSV is easy to inspect or import. | A database: unnecessary for a prototype. |
-| D9 | Three independent scripts that hand off through files (`prepared/` → `output/extracted.json` → `output/final.json`) | Each step can be run, inspected and re-run on its own, e.g. the LLM step with another model, without re-parsing PDFs. Each step has its own log. | One monolithic script: simpler to call, harder to debug. |
+| D7 | Status `ok` / `needs_review` / `failed` plus `warnings` in the output; the evidence for every value in the log | For master data, a flagged value is better than a silently wrong one. The log shows where each value came from and which values were ignored. | Evidence in the output too: more traceable, but a heavier schema for the MDM import. |
+| D8 | JSON as the primary output, CSV as a convenience | JSON keeps lists and warnings. CSV is easy to inspect or import. | A database: unnecessary for a prototype. |
+| D9 | One command (`main.py`) runs the three components in memory, with one log file | No intermediate files to manage; the log shows each component's output per file, in order. Each component can still be run alone (`pdf_preparation.py`, `extraction.py`) to see only its log. | Separate scripts that hand off through files: easier to re-run single steps, but more files and commands. |
 | D10 | The LLM chooses among candidates through a schema `enum` | Makes merged or invented names impossible in the common ambiguous case (§3.5). | Free generation with grounding only: this let the garbled string through. |
+| D11 | Short scripts with constants at the top instead of command-line options | The task is a prototype; fixed paths (`data/`, `logs/`, `output/`) and a few constants (`MODEL`, `FORCE`, labels) are easier to read than option parsing. | `argparse` options: useful once others run it in different setups. |
 
 **Assumptions about the data and requirements**
 
@@ -197,16 +197,15 @@ The choose prompt lists the candidates and includes section 1.1 for context, and
 ```
 sds-extractor/
 ├── src/
-│   ├── pdf_preparation.py      # component 1: PDF → clean text per page (+ overlays, invisible text)
-│   ├── extraction.py           # component 2: sections + rule-based fields; config block at the top
+│   ├── main.py                 # one command: runs components 1 → 2 → 3 for every PDF, writes the results
+│   ├── pdf_preparation.py      # component 1: PDF → clean text + overlays (notebook steps 1–6)
+│   ├── extraction.py           # component 2: sections + rule-based fields; configuration block at the top
 │   └── llm_fallback.py         # component 3: Ollama fallback for the trade name (choose/extract, guarded)
-├── run_pipeline.sh             # runs 1 → 2 → 3 with one shared run id
 ├── notebooks/01_explore_sds.ipynb   # step-by-step exploration behind the design
 ├── tests/                      # golden tests + unit tests per component (LLM mocked)
 ├── data/                       # input PDFs (not committed)
-├── prepared/                   # output of step 1: one JSON per PDF + previews/*.png (re-created each run)
-├── output/                     # extracted.json/.csv (step 2), final.json/.csv (step 3)
-├── logs/                       # <step>_<run_id>.log for each component
+├── output/                     # results.json, results.csv
+├── logs/                       # pipeline_<timestamp>.log (+ <component>_<timestamp>.log for single runs)
 ├── requirements.txt            # pymupdf, ollama
 └── requirements-dev.txt        # pytest, jupyterlab, pandas
 ```
@@ -218,59 +217,55 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 cp /path/to/*.pdf data/
 
-./run_pipeline.sh                     # all three steps
-pytest                                # 15 tests
+python src/main.py               # whole pipeline → output/results.json + logs/pipeline_<timestamp>.log
+python src/pdf_preparation.py    # only component 1 → logs/pdf_preparation_<timestamp>.log
+python src/extraction.py         # components 1 + 2, logging only component 2
+pytest                           # 15 tests
 ```
 
-Or step by step:
+No arguments are needed: paths are relative to the repository, so the commands work from any folder. Running a single component writes only its log, no data files.
 
-```bash
-python src/pdf_preparation.py --input data --output prepared --logs logs
-python src/extraction.py      --input prepared --output output --logs logs
-python src/llm_fallback.py    --input output/extracted.json --prepared prepared --output output --logs logs \
-                              --model qwen2.5:7b-instruct   # add --force to evaluate on every record,
-                                                            #     --dry-run to log prompts without calling the model
-```
-
-The LLM step needs Ollama running and the model pulled (`ollama pull qwen2.5:7b-instruct`). If it can't be reached, the step logs an error and continues as a dry run. Every script returns exit code `1` if any record ends as `failed`.
+The LLM step needs Ollama running and the model pulled (`ollama pull qwen2.5:7b-instruct`). If no record needs the LLM, Ollama is not contacted. If a record needs it and Ollama is not available, this is logged as an error and the record keeps its rule value. Model, options and `FORCE` are constants at the top of `llm_fallback.py`.
 
 ### 4.3 The three components
 
-**1. `pdf_preparation.py`** — PDF → `prepared/<name>.json`
+**1. `pdf_preparation.py`** — `prepare_pdf(path)` → `{source_file, text, overlays}`
 
-This is the script version of notebook sections 1–6, about 120 lines. Each log line is tagged with its step number:
+This is the script version of notebook sections 1–6, without the page rendering (a picture is only useful in the notebook). It logs:
 
-| Step | Logged |
+| Notebook step | Logged |
 |---|---|
 | 1 Inventory | Pages, characters, producer/creator |
 | 2 Naive extraction | Section 1.1 in content-stream order and with `sort=True` (shows the interleaving) |
-| 3 Rendering | Path of the PNG of the top of page 1 (`prepared/previews/`) |
 | 4 Spans | Page-1 header spans with their y position, font, colour and text |
 | 5 Overlays | Each distinct overlay and the text it covers |
-| 6 Clean text | Section 1.1 after overlay and invisible-text removal |
+| 6 Clean text | Every invisible span dropped; section 1.1 after cleaning |
 
-The JSON holds, per page: the clean text, the overlays and the dropped invisible spans.
+**2. `extraction.py`** — `extract_record(prepared)` → record
 
-**2. `extraction.py`** — `prepared/*.json` → `output/extracted.json` + `.csv`
-
-It concatenates the pages, cuts sections 1.1 and 2.2, and extracts the three fields. It records the trade-name candidates and the visible overlay for step 3, and sets the status:
+It cuts sections 1.1 and 2.2 from the clean text and extracts the three fields. It keeps the trade-name candidates and the visible overlay for component 3, and sets the status:
 - `failed`: trade name or revision date missing;
 - `needs_review`: any warning raised;
 - `ok`: neither of the above.
 
-*Logged:* each field's value **with its evidence snippet**, the trade-name candidates, the overlay, how often the revision date was seen, the other dates that were ignored, the codes outside 2.2 that were ignored, every warning and the status.
+*Logged per field:*
+- trade name: the value, the candidates and the visible overlay;
+- revision date: the value, how often it was seen, and the other dates that were ignored;
+- hazard statements: the codes, and the codes outside 2.2 that were ignored.
 
-**3. `llm_fallback.py`** — `output/extracted.json` → `output/final.json` + `.csv`
+It also logs every warning and the status.
+
+**3. `llm_fallback.py`** — `resolve_trade_name(record, text, client)` → record
 
 It decides per record whether the LLM is needed, builds a choose or extract request, calls Ollama, then validates and merges the answer by the rules in §3.5.
 
-*Logged:* the run settings (model, temperature, seed, context), the model digest, which records need the LLM and why, the mode, **the full prompt and schema**, the raw answer with its latency, acceptance or the reason for rejection, the final value and the status.
+*Logged:* whether the LLM is needed and why, the mode, model and options, **the full prompt**, the raw answer, whether it was accepted or why it was rejected, and the final value and status.
 
-A failure in one file is logged with its traceback, and that file is marked `failed`. The batch continues.
+**`main.py`** runs components 1 and 2 for each PDF, then component 3 for all records. It writes `output/results.json` and `.csv` and logs a summary. A failure in one PDF is logged with its traceback and that PDF is marked `failed`; the batch continues.
 
 ### 4.4 Output schema
 
-One record per SDS, in `output/final.json` (`extracted.json` has the same records without the `llm` block). A flat CSV is also written for convenience.
+One record per SDS in `output/results.json`. The same fields go to `results.csv`, with the warnings joined by `|`.
 
 ```json
 {
@@ -279,20 +274,13 @@ One record per SDS, in `output/final.json` (`extracted.json` has the same record
   "trade_name_visible_overlay": "BIS CONTACT KIT TR BD 100ML*6 NLFR",
   "revision_date": "20/04/2026",
   "hazard_statements": "H225, H319, H336, EUH066",
-  "hazard_statement_list": ["H225", "H319", "H336", "EUH066"],
   "status": "needs_review",
-  "warnings": ["trade_name: trade name covered on 13 page(s) by ..."],
-  "trade_name_candidates": ["BISON KIT TRANSPARANT"],
-  "provenance": {
-    "trade_name":        {"method": "rule", "evidence": "· Handelsnaam: BISON KIT TRANSPARANT"},
-    "revision_date":     {"method": "rule", "evidence": "herzien op: 20.04.2026"},
-    "hazard_statements": {"method": "rule", "evidence": "· 2.2 Etiketteringselementen ..."}
-  },
-  "llm": {"used": false}
+  "warnings": ["trade name is covered by distributor overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR'; returned the manufacturer name"],
+  "trade_name_candidates": ["BISON KIT TRANSPARANT"]
 }
 ```
 
-`provenance` records, for each field, the method used (`rule` / `llm` / `none`) and the source snippet, so every value can be traced back to the document. When the LLM is called, `llm` holds the trigger, mode, model, options, raw answer, latency, `accepted` and `rejection_reason`.
+The evidence behind each value (candidates, ignored dates and codes, LLM prompt and answer) is in the log, not in the output.
 
 ### 4.5 Results
 
@@ -306,12 +294,8 @@ Both `needs_review` flags are intentional. Each points to a decision that needs 
 
 ### 4.6 Logging, run information and tests
 
-- **Logs:** one file per component and run, `logs/<step>_<run_id>.log`, in the format `timestamp | level | message`. The file always gets DEBUG level (everything); the console gets INFO (`-v` for DEBUG). `run_pipeline.sh` gives all three steps the same run id, so one run's logs belong together.
-- **Run information** is written at the start of each log:
-  - run id;
-  - versions (Python, PyMuPDF);
-  - input and output paths;
-  - for the LLM: model, digest, temperature, seed and context window.
+- **Log file:** `logs/pipeline_<timestamp>.log`, in the format `timestamp | component | level | message`. The component column (`pdf_preparation`, `extraction`, `llm_fallback`, `pipeline`) shows which part wrote each line. Each PDF starts with a `==========` header, and the run ends with a summary of all results. The same lines are printed on the console.
+- **Run information** in the log: number of PDFs, the input folder, the model and options (when the LLM is used), and the paths of the results and the log.
 - **Tests** (`pytest`, 15 tests):
   - golden values for the three PDFs, checked by hand against the rendered pages, including overlay detection;
   - extraction units: date formats, print date vs revision date, the value-before-label layout, P-codes and section 3 codes excluded, the two-column layout with UFI;
@@ -327,16 +311,16 @@ Both `needs_review` flags are intentional. Each points to a decision that needs 
 ### 4.7 Known limitations and next steps
 
 **Limitations:**
-- No OCR, so scanned SDSs are logged but not processed.
+- No OCR, so scanned SDSs produce little or no text.
 - Overlay detection assumes a *white* mask. Coloured masks and image stamps are not detected.
-- Headings must be numbered. Dates written with month names are not parsed. Labels cover NL/EN/DE only.
+- Headings must be numbered. Dates written with month names or in ISO format are not parsed. Labels cover NL/EN/DE only.
 - Hazard codes are checked for format, not against the official CLP list.
-- The LLM logic is unit-tested with a mocked client. It is not triggered on the samples in a normal run, and a live-model evaluation (`--force`) is not included in the sample logs.
+- The LLM logic is unit-tested with a mocked client. It is not triggered on the samples in a normal run, and a live-model evaluation (`FORCE = True`) is not included in the sample log.
 
 **Next steps (by priority):**
-1. Run `--force` with a live model on the samples and on a larger set, and report the accept/reject rates.
+1. Run with `FORCE = True` and a live model on the samples and on a larger set, and report the accept/reject rates.
 2. Add a config switch for the trade-name policy once stakeholders decide.
-3. Add a CLP code whitelist and date parsing with month names.
+3. Add a CLP code whitelist and more date formats.
 4. Build a labelled evaluation set (100–200 SDSs from several suppliers). Measure precision and recall per field for rules alone versus rules plus LLM, and compare a 3B and a 7B model.
 5. Add OCR (Tesseract/docTR) for scanned sheets.
 6. Make output idempotent, keyed on a file hash, for MDM import.
