@@ -34,7 +34,7 @@ cd Kramp_DS_Technical_Assessment
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements.txt
 ```
 
 **Windows (PowerShell)**
@@ -42,14 +42,17 @@ pip install -r requirements.txt -r requirements-dev.txt
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements.txt
 ```
 
 `requirements.txt` is what the pipeline needs (PyMuPDF, pandas, Pydantic, the Ollama client). `requirements-dev.txt` adds pytest, for the tests.
 
 ## 4. Add the SDS PDFs
 
-The PDFs are **not included** in the repository. Copy the three SDS files into the `data/` folder:
+The SDS PDFs are **not included** in this repository. They were provided by Kramp for this assessment and contain
+Kramp-specific information (internal article numbers and descriptions added to the manufacturers' sheets), so they
+are not redistributed here. To run the pipeline, copy the three files you received into `data/` folder:
+
 
 ```
 data/

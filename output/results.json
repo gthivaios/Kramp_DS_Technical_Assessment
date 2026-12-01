@@ -10,7 +10,11 @@
       "trade name is covered by distributor overlay 'GRF SILICONE S-200 TR CQ 300ML*12 L001'; returned the manufacturer name",
       "hazard statements 'not applicable' but supplementary codes ['EUH208', 'EUH210'] present; included"
     ],
-    "llm_validation": "not run: Ollama not available"
+    "llm_validation": {
+      "trade_name": "agree",
+      "revision_date": "agree",
+      "hazard_statements": "agree"
+    }
   },
   {
     "source_file": "assSDS-123006278.pdf",
@@ -20,7 +24,11 @@
     "hazard_statements": "H224, H304, H315, H336, H411",
     "status": "ok",
     "warnings": [],
-    "llm_validation": "not run: Ollama not available"
+    "llm_validation": {
+      "trade_name": "agree",
+      "revision_date": "agree",
+      "hazard_statements": "agree"
+    }
   },
   {
     "source_file": "assSDS-128374293.pdf",
@@ -32,6 +40,10 @@
     "warnings": [
       "trade name is covered by distributor overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR'; returned the manufacturer name"
     ],
-    "llm_validation": "not run: Ollama not available"
+    "llm_validation": {
+      "trade_name": "agree",
+      "revision_date": "agree",
+      "hazard_statements": "agree"
+    }
   }
 ]
