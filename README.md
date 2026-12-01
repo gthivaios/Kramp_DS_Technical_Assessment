@@ -6,7 +6,7 @@ The pipeline has three components. Each one writes its own log file:
 
 | Step | Script | Input → output |
 |---|---|---|
-| 1 | `src/pdf_preparation.py` | `data/*.pdf` → `prepared/*.json` (clean text, overlays removed) |
+| 1 | `src/pdf_preparation.py` | `data/*.pdf` → `prepared/*.json` + page previews (notebook steps 1–6: inventory, naive text, rendering, spans, overlays, clean text) |
 | 2 | `src/extraction.py` | `prepared/*.json` → `output/extracted.json` / `.csv` (rule-based) |
 | 3 | `src/llm_fallback.py` | `output/extracted.json` → `output/final.json` / `.csv` (LLM only for ambiguous trade names) |
 

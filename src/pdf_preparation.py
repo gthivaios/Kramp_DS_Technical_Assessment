@@ -1,19 +1,23 @@
 """
 Component 1 - PDF preparation.
 
-Reads every SDS PDF in an input folder and writes one JSON file per PDF with
-clean text per page, ready for the extraction step.
+Script version of notebooks/01_explore_sds.ipynb, sections 1-6. Every step logs
+what the notebook cell showed, so a run can be reviewed from the log file alone.
 
-What "clean" means (findings from notebooks/01_explore_sds.ipynb):
-  * Text is read in content-stream order, so label/value pairs stay together.
-  * Overlays are removed: text drawn AFTER a small white rectangle that hides
-    EARLIER text (the distributor writes its article description over the
-    manufacturer's trade name). Overlays are kept in the JSON as metadata.
-  * Invisible text is removed: white text with nothing coloured behind it.
-    White text on a coloured bar (section headings) is visible and kept.
+  Step 1  Inventory            pages, producer, text layer present or scanned?
+  Step 2  Naive extraction     section 1.1 in content-stream order vs sort=True
+  Step 3  Page rendering       PNG of the top of page 1 (what a human sees)
+  Step 4  Text spans           font, size, colour, position of header spans
+  Step 5  Drawing order        overlays: white mask hiding earlier text, new text on top
+  Step 6  Clean text           overlay + invisible text removed -> prepared JSON
+
+Output per PDF:
+  prepared/<name>.json            clean text per page + overlays + metadata (input for extraction.py)
+  prepared/previews/<name>_p1.png rendered top of page 1 (step 3)
+  logs/pdf_preparation_<run>.log  everything above, step by step
 
 Usage:
-    python src/pdf_preparation.py --input data --output prepared --logs logs
+    python src/pdf_preparation.py --input data --output prepared --logs logs [--no-previews] [-v]
 """
 from __future__ import annotations
 
@@ -29,15 +33,19 @@ from pathlib import Path
 import pymupdf
 
 STEP = "pdf_preparation"
-WHITE_RGB = (1.0, 1.0, 1.0)
-WHITE_INT = 0xFFFFFF
-MAX_MASK_AREA = 0.3          # white rectangles larger than 30% of the page are backgrounds
-MIN_CHARS_PER_PAGE = 100     # below this the PDF is probably scanned
-
 log = logging.getLogger(STEP)
 
+# ----------------------------------------------------------------------- settings
+WHITE_RGB = (1.0, 1.0, 1.0)
+WHITE_INT = 0xFFFFFF
+MAX_MASK_AREA = 0.3          # white rectangles larger than 30% of the page are page backgrounds
+MIN_CHARS_PER_PAGE = 100     # below this the PDF is probably scanned (OCR out of scope)
+HEADER_HEIGHT = 260          # points from the top of page 1 inspected in steps 3-4
+SNIPPET_CHARS = 300          # characters of section 1.1 shown in step 2
+PREVIEW_DPI = 90
 
-# ----------------------------------------------------------------------------- logging
+
+# ------------------------------------------------------------------------ logging
 def setup_logging(log_dir: Path, run_id: str, verbose: bool) -> Path:
     log_dir.mkdir(parents=True, exist_ok=True)
     path = log_dir / f"{STEP}_{run_id}.log"
@@ -53,11 +61,101 @@ def setup_logging(log_dir: Path, run_id: str, verbose: bool) -> Path:
     return path
 
 
-# ------------------------------------------------------------------------ geometry
+def log_block(title: str, text: str) -> None:
+    """Multi-line output (snippets, tables) logged as one indented block."""
+    body = "\n".join(f"        {line}" for line in text.splitlines()) or "        <empty>"
+    log.debug(f"{title}\n{body}")
+
+
+# ------------------------------------------------------------------------ helpers
 def _centre(r: pymupdf.Rect) -> pymupdf.Point:
     return pymupdf.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)
 
 
+def _snippet(text: str, anchor: str = "1.1", n: int = SNIPPET_CHARS) -> str:
+    i = text.find(anchor)
+    return text[i:i + n] if i >= 0 else f"<{anchor!r} not found>"
+
+
+# ============================================================ STEP 1 - inventory
+def step1_inventory(path: Path, doc: pymupdf.Document) -> dict:
+    chars = sum(len(pg.get_text()) for pg in doc)
+    info = {
+        "source_file": path.name,
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "page_count": doc.page_count,
+        "chars": chars,
+        "chars_per_page": chars // max(doc.page_count, 1),
+        "encrypted": doc.is_encrypted,
+        "metadata": {k: doc.metadata.get(k) for k in ("producer", "creator", "creationDate", "modDate")},
+    }
+    log.info(f"  [1 inventory] pages={info['page_count']} chars={chars} "
+             f"chars/page={info['chars_per_page']} encrypted={info['encrypted']} "
+             f"sha256={info['sha256'][:12]}")
+    log.info(f"  [1 inventory] producer={info['metadata']['producer']!r} "
+             f"creator={info['metadata']['creator']!r}")
+    if info["chars_per_page"] < MIN_CHARS_PER_PAGE:
+        log.warning("  [1 inventory] little text - probably a scanned PDF; OCR is out of scope")
+    else:
+        log.info("  [1 inventory] text layer present - no OCR needed")
+    return info
+
+
+# ===================================================== STEP 2 - naive extraction
+def step2_naive_extraction(doc: pymupdf.Document) -> dict:
+    page = doc[0]
+    default = _snippet(page.get_text())               # content-stream order
+    sorted_ = _snippet(page.get_text(sort=True))      # reading order
+    log_block("  [2 naive] section 1.1, content-stream order:", default)
+    log_block("  [2 naive] section 1.1, sort=True:", sorted_)
+    norm = lambda s: " ".join(s.split())
+    differs = norm(default) != norm(sorted_)
+    if differs:
+        log.info("  [2 naive] the two reading orders differ -> text sharing a line may be "
+                 "interleaved; inspect spans and drawing order")
+    else:
+        log.info("  [2 naive] both reading orders agree")
+    return {"orders_differ": differs}
+
+
+# ======================================================= STEP 3 - page rendering
+def step3_render(doc: pymupdf.Document, stem: str, preview_dir: Path | None) -> str | None:
+    if preview_dir is None:
+        log.info("  [3 render] skipped (--no-previews)")
+        return None
+    preview_dir.mkdir(parents=True, exist_ok=True)
+    page = doc[0]
+    clip = pymupdf.Rect(0, 0, page.rect.width, HEADER_HEIGHT)
+    out = preview_dir / f"{stem}_p1.png"
+    page.get_pixmap(dpi=PREVIEW_DPI, clip=clip).save(out)
+    log.info(f"  [3 render] top of page 1 saved to {out} (compare with the extracted text)")
+    return str(out)
+
+
+# ========================================================== STEP 4 - text spans
+def step4_spans(doc: pymupdf.Document) -> list[dict]:
+    rows = []
+    for block in doc[0].get_text("dict", sort=False)["blocks"]:
+        for line in block.get("lines", []):
+            for s in line["spans"]:
+                if s["bbox"][1] < HEADER_HEIGHT and s["text"].strip():
+                    rows.append({"y": round(s["bbox"][1]), "x": round(s["bbox"][0]), "font": s["font"],
+                                 "size": round(s["size"], 1), "color": f"#{s['color']:06x}",
+                                 "text": s["text"].strip()})
+    table = "\n".join(f"{r['y']:>4} {r['x']:>4}  {r['font']:<22} {r['size']:>5}  {r['color']}  {r['text']!r}"
+                      for r in rows)
+    log_block("  [4 spans] page 1 header spans (y, x, font, size, colour, text):",
+              "   y    x  font                    size  colour   text\n" + table)
+
+    fonts = sorted({r["font"] for r in rows})
+    white = [r["text"] for r in rows if r["color"] == "#ffffff"]
+    log.info(f"  [4 spans] {len(rows)} spans, fonts={fonts}")
+    if white:
+        log.info(f"  [4 spans] white spans (invisible, or on a coloured bar): {white}")
+    return rows
+
+
+# ======================================================== STEP 5 - drawing order
 def analyse_drawings(page: pymupdf.Page):
     """Return (coloured fill rectangles, [(seqno, rect)] of small white masks)."""
     coloured, masks = [], []
@@ -76,8 +174,8 @@ def analyse_drawings(page: pymupdf.Page):
 
 
 def find_overlays(page: pymupdf.Page, masks) -> list[dict]:
-    """A mask is an overlay only if it hides earlier text AND has later text on top.
-    (A white table cell with text on it is normal layout.)"""
+    """A white mask is an overlay only if it hides EARLIER text AND has LATER text on
+    top. (A white table cell with text on it is normal layout, not an overlay.)"""
     if not masks:
         return []
     traces = page.get_texttrace()          # text with drawing order (seqno)
@@ -89,23 +187,50 @@ def find_overlays(page: pymupdf.Page, masks) -> list[dict]:
                 continue
             text = "".join(chr(c[0]) for c in t["chars"]).strip()
             if text:
-                (under if t["seqno"] < m_seq else over).append(text)
+                (under if t["seqno"] < m_seq else over).append((t["seqno"], t["font"], text))
         if under and over:
             overlays.append({
                 "page": page.number + 1,
+                "mask_seqno": m_seq,
                 "bbox": [round(v, 1) for v in m_rect],
-                "covered_text": " ".join(under),
-                "overlay_text": " ".join(over),
+                "covered_text": " ".join(t for _, _, t in under),
+                "overlay_text": " ".join(t for _, _, t in over),
+                "trace": [{"seqno": s, "font": f, "text": t, "position": "under"} for s, f, t in under]
+                       + [{"seqno": s, "font": f, "text": t, "position": "over"} for s, f, t in over],
             })
     return overlays
 
 
+def step5_overlays(doc: pymupdf.Document) -> dict[int, list[dict]]:
+    per_page = {}
+    for page in doc:
+        _, masks = analyse_drawings(page)
+        per_page[page.number] = find_overlays(page, masks)
+
+    # Full drawing-order evidence for page 1 (as in the notebook)
+    for o in per_page.get(0, []):
+        lines = [f"white mask seqno={o['mask_seqno']} bbox={o['bbox']}"]
+        lines += [f"{t['position'].upper():<6} seqno={t['seqno']:<5} {t['font']:<22} {t['text']!r}" for t in o["trace"]]
+        log_block("  [5 overlays] page 1 drawing order:", "\n".join(lines))
+
+    # Summary per distinct overlay; page counters like "3/13" are grouped
+    distinct: dict[tuple, list[int]] = {}
+    for overlays in per_page.values():
+        for o in overlays:
+            key = tuple(re.sub(r"\s*\d+/\d+$", "", t) for t in (o["covered_text"], o["overlay_text"]))
+            distinct.setdefault(key, []).append(o["page"])
+    for (covered, over), pages in distinct.items():
+        log.info(f"  [5 overlays] on {len(pages)}/{doc.page_count} page(s): {over!r} covers {covered!r}")
+    if not distinct:
+        log.info("  [5 overlays] none")
+    return per_page
+
+
+# =========================================================== STEP 6 - clean text
 def _in_overlay(span: dict, overlays: list[dict]) -> bool:
     c = _centre(pymupdf.Rect(span["bbox"]))
     t = span["text"].strip()
-    return any(
-        t and t in o["overlay_text"] and pymupdf.Rect(o["bbox"]).contains(c) for o in overlays
-    )
+    return any(t and t in o["overlay_text"] and pymupdf.Rect(o["bbox"]).contains(c) for o in overlays)
 
 
 def _is_invisible(span: dict, coloured: list[pymupdf.Rect]) -> bool:
@@ -114,14 +239,13 @@ def _is_invisible(span: dict, coloured: list[pymupdf.Rect]) -> bool:
     if span.get("color") != WHITE_INT:
         return False
     c = _centre(pymupdf.Rect(span["bbox"]))
-    return not any(r.contains(c) for r in coloured)
+    return not any(r.contains(c) for r in coloured)   # white on a coloured bar is visible
 
 
-# ---------------------------------------------------------------------- main logic
-def prepare_page(page: pymupdf.Page) -> dict:
-    coloured, masks = analyse_drawings(page)
-    overlays = find_overlays(page, masks)
+def clean_page(page: pymupdf.Page, overlays: list[dict]) -> dict:
+    coloured, _ = analyse_drawings(page)
     lines, dropped = [], []
+    # content-stream order keeps label/value pairs together
     for block in page.get_text("dict", sort=False)["blocks"]:
         for line in block.get("lines", []):
             parts = []
@@ -136,50 +260,36 @@ def prepare_page(page: pymupdf.Page) -> dict:
             text = "".join(parts).rstrip()
             if text.strip():
                 lines.append(text)
-    return {
-        "page": page.number + 1,
-        "text": "\n".join(lines),
-        "dropped_invisible": dropped,
-        "overlays": overlays,
-    }
+    return {"page": page.number + 1, "text": "\n".join(lines),
+            "dropped_invisible": dropped, "overlays": overlays}
 
 
-def prepare_pdf(path: Path) -> dict:
-    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+def step6_clean_text(doc: pymupdf.Document, overlays: dict[int, list[dict]]) -> list[dict]:
+    pages = [clean_page(p, overlays[p.number]) for p in doc]
+    for p in pages:
+        log.debug(f"  [6 clean] page {p['page']}: {len(p['text'])} chars, "
+                  f"{len(p['overlays'])} overlay(s), {len(p['dropped_invisible'])} invisible span(s) dropped")
+        for d in p["dropped_invisible"]:
+            log.info(f"  [6 clean] page {p['page']}: dropped invisible text {d!r}")
+    log_block("  [6 clean] section 1.1 after cleaning:", _snippet(pages[0]["text"]))
+    total = sum(len(p["text"]) for p in pages)
+    log.info(f"  [6 clean] {total} chars of clean text over {len(pages)} page(s)")
+    return pages
+
+
+# ======================================================================= per PDF
+def prepare_pdf(path: Path, preview_dir: Path | None = None) -> dict:
+    """Run steps 1-6 on one PDF and return the prepared document."""
     with pymupdf.open(path) as doc:
         if doc.is_encrypted:
             raise ValueError("PDF is encrypted")
-        meta = {k: doc.metadata.get(k) for k in ("producer", "creator", "creationDate", "modDate")}
-        pages = [prepare_page(p) for p in doc]
-    return {"source_file": path.name, "sha256": sha, "page_count": len(pages),
-            "metadata": meta, "pages": pages}
-
-
-def log_result(doc: dict) -> None:
-    f = doc["source_file"]
-    chars = sum(len(p["text"]) for p in doc["pages"])
-    log.info(f"[{f}] pages={doc['page_count']} chars={chars} sha256={doc['sha256'][:12]} "
-             f"producer={doc['metadata'].get('producer')!r} creator={doc['metadata'].get('creator')!r}")
-    if chars < MIN_CHARS_PER_PAGE * doc["page_count"]:
-        log.warning(f"[{f}] little text ({chars} chars) - scanned PDF? OCR is out of scope")
-
-    for p in doc["pages"]:
-        log.debug(f"[{f}] page {p['page']}: {len(p['text'])} chars")
-        for d in p["dropped_invisible"]:
-            log.info(f"[{f}] page {p['page']}: dropped invisible text {d!r}")
-
-    # Overlays repeat on every page: log each, then a summary per distinct overlay
-    distinct: dict[tuple, list[int]] = {}
-    for p in doc["pages"]:
-        for o in p["overlays"]:
-            log.debug(f"[{f}] page {o['page']}: overlay {o['overlay_text']!r} covers {o['covered_text']!r}")
-            # group per-page variants such as "www.bison.net 3/13" by dropping the page counter
-            key = tuple(re.sub(r"\s*\d+/\d+$", "", t) for t in (o["covered_text"], o["overlay_text"]))
-            distinct.setdefault(key, []).append(o["page"])
-    for (covered, over), pages in distinct.items():
-        log.info(f"[{f}] overlay on {len(pages)} page(s): {over!r} covers {covered!r}")
-    if not distinct:
-        log.info(f"[{f}] no overlays")
+        info = step1_inventory(path, doc)
+        naive = step2_naive_extraction(doc)
+        preview = step3_render(doc, path.stem, preview_dir)
+        step4_spans(doc)
+        overlays = step5_overlays(doc)
+        pages = step6_clean_text(doc, overlays)
+    return {**info, "naive_orders_differ": naive["orders_differ"], "preview": preview, "pages": pages}
 
 
 def main() -> int:
@@ -187,8 +297,9 @@ def main() -> int:
     ap.add_argument("--input", type=Path, default=Path("data"))
     ap.add_argument("--output", type=Path, default=Path("prepared"))
     ap.add_argument("--logs", type=Path, default=Path("logs"))
+    ap.add_argument("--no-previews", action="store_true", help="skip step 3 (page rendering)")
     ap.add_argument("--run-id", default=datetime.now().strftime("%Y%m%dT%H%M%S"))
-    ap.add_argument("-v", "--verbose", action="store_true")
+    ap.add_argument("-v", "--verbose", action="store_true", help="also show DEBUG output on the console")
     args = ap.parse_args()
 
     log_path = setup_logging(args.logs, args.run_id, args.verbose)
@@ -200,18 +311,19 @@ def main() -> int:
         log.error(f"no PDFs found in {args.input}")
         return 1
     args.output.mkdir(parents=True, exist_ok=True)
+    preview_dir = None if args.no_previews else args.output / "previews"
 
     ok, failed = 0, 0
     for pdf in pdfs:
+        log.info(f"===== {pdf.name}")
         try:
-            doc = prepare_pdf(pdf)
-            log_result(doc)
+            prepared = prepare_pdf(pdf, preview_dir)
             out = args.output / f"{pdf.stem}.json"
-            out.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
-            log.info(f"[{pdf.name}] written {out}")
+            out.write_text(json.dumps(prepared, indent=2, ensure_ascii=False), encoding="utf-8")
+            log.info(f"  written {out}")
             ok += 1
         except Exception:
-            log.exception(f"[{pdf.name}] preparation failed")
+            log.exception(f"  preparation failed for {pdf.name}")
             failed += 1
 
     log.info(f"finished: {ok} prepared, {failed} failed. Log: {log_path}")

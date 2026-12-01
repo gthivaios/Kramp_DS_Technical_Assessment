@@ -204,7 +204,7 @@ sds-extractor/
 ├── notebooks/01_explore_sds.ipynb   # step-by-step exploration behind the design
 ├── tests/                      # golden tests + unit tests per component (LLM mocked)
 ├── data/                       # input PDFs (not committed)
-├── prepared/                   # output of step 1, one JSON per PDF (re-created each run)
+├── prepared/                   # output of step 1: one JSON per PDF + previews/*.png (re-created each run)
 ├── output/                     # extracted.json/.csv (step 2), final.json/.csv (step 3)
 ├── logs/                       # <step>_<run_id>.log for each component
 ├── requirements.txt            # pymupdf, ollama
@@ -238,14 +238,18 @@ The LLM step needs Ollama running and the model pulled (`ollama pull qwen2.5:7b-
 
 **1. `pdf_preparation.py`** — PDF → `prepared/<name>.json`
 
-For every page it does the following:
-- detects white masks and overlays from the drawing order;
-- drops overlay text and invisible white text, but keeps white headings on coloured bars;
-- writes the text in content-stream order.
+This is the script version of notebook sections 1–6. It runs the same six steps on every PDF and logs what each notebook cell showed:
 
-The JSON holds the page texts, the overlays (with the text they cover), the dropped spans, the SHA-256 of the PDF and its metadata.
+| Step | What it does | Logged |
+|---|---|---|
+| 1 Inventory | Page count, text layer, producer/creator, SHA-256 | Counts and metadata; a warning if the PDF is probably scanned |
+| 2 Naive extraction | Section 1.1 in content-stream order vs `sort=True` | Both snippets, and whether they differ (interleaving) |
+| 3 Rendering | PNG of the top of page 1, in `prepared/previews/` | The file path (`--no-previews` skips this step) |
+| 4 Text spans | Font, size, colour and position of the page-1 header spans | The spans table, the fonts used and the white spans |
+| 5 Drawing order | White masks that hide earlier text and have new text on top | Page-1 evidence (seqno under/over) and a summary per distinct overlay |
+| 6 Clean text | Overlay and invisible text removed; white headings on coloured bars kept | Characters per page, every dropped span, section 1.1 after cleaning |
 
-*Logged:* page count, characters, producer/creator, SHA-256, every dropped invisible span, every overlay per page, and a summary per distinct overlay. Very short extractions get a warning (possibly scanned).
+The JSON holds the page texts, the overlays (with the text they cover and the drawing-order trace), the dropped spans, the SHA-256 and the metadata. Summaries go to the log at INFO level and detailed blocks at DEBUG; the log file always gets both.
 
 **2. `extraction.py`** — `prepared/*.json` → `output/extracted.json` + `.csv`
 
