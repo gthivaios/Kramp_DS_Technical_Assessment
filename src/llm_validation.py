@@ -216,10 +216,10 @@ def get_client():
 
 
 if __name__ == "__main__":
-    from pdf_preparation import DATA, prepare_all, setup_logging
+    from pdf_preparation import find_pdfs, prepare_all, setup_logging
     from extraction import extract_all
     setup_logging("llm_validation.py")
     for quiet in ("pdf_preparation", "extraction"):                  # show only this component
         logging.getLogger(quiet).setLevel(logging.ERROR)
-    prepared = prepare_all(sorted(DATA.glob("*.pdf")))
+    prepared = prepare_all(find_pdfs())
     validate_all(extract_all(prepared), prepared)

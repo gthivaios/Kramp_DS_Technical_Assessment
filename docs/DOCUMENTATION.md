@@ -210,28 +210,28 @@ It ends with: use null if absent, and use only the given text. The **rule values
 ### 4.1 Repository structure
 
 ```
-sds-extractor/
+Kramp_DS_Technical_Assessment/
 ├── src/
 │   ├── main.py                 # one command: runs components 1 → 2 → 3 for every PDF, writes the results
 │   ├── pdf_preparation.py      # component 1: PDF → clean text + overlays (notebook steps 1–6)
 │   ├── extraction.py           # component 2: sections + rule-based fields (notebook steps 7–11); config at the top
 │   └── llm_validation.py       # component 3: LLM extracts the same fields (Pydantic), compared with the rules (step 12)
 ├── notebooks/01_explore_sds.ipynb   # step-by-step exploration behind the design
+├── docs/DOCUMENTATION.md       # this document
 ├── tests/                      # golden tests + unit tests per component (LLM mocked)
-├── data/                       # input PDFs (not committed)
+├── data/                       # input PDFs (not in the repository; copy them here)
 ├── output/                     # results.json, results.csv
 ├── logs/                       # pipeline.log: one log for all scripts, each run appended under a RUN header
 ├── requirements.txt            # pymupdf, pandas, pydantic, ollama
-└── requirements-dev.txt        # pytest, jupyterlab
+├── requirements-dev.txt        # pytest, jupyterlab
+└── README.md                   # setup and run instructions
 ```
 
 ### 4.2 How to run
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt
-cp /path/to/*.pdf data/
+Setup and run instructions, step by step for macOS/Linux and Windows, are in the [README](../README.md). In short:
 
+```bash
 python src/main.py               # whole pipeline (steps 1–12) → output/results.json + logs/pipeline.log
 python src/pdf_preparation.py    # only component 1 (steps 1–6)
 python src/extraction.py         # runs 1 + 2, logs only component 2 (steps 7–11)
@@ -239,7 +239,7 @@ python src/llm_validation.py     # runs 1 + 2 + 3, logs only component 3 (step 1
 pytest                           # 18 tests
 ```
 
-No arguments are needed: paths are relative to the repository, so the commands work from any folder. All scripts write to the same `logs/pipeline.log`, and each run is appended under a `RUN <time> - <script>` header. Only `main.py` writes the results; a single component writes only to the log.
+No arguments are needed: paths are relative to the repository, so the commands work from any folder. If `data/` has no PDFs, the run stops with a clear message. All scripts write to the same `logs/pipeline.log`, and each run is appended under a `RUN <time> - <script>` header. Only `main.py` writes the results; a single component writes only to the log.
 
 The validation step needs Ollama running and the model pulled (`ollama pull qwen2.5:7b-instruct`). If Ollama is not available, this is logged as an error, the records keep their rule values and status, and `llm_validation` says `not run`. Model and options are constants at the top of `llm_validation.py`.
 

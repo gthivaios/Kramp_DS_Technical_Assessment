@@ -9,7 +9,7 @@ Result: output/results.json and output/results.csv
 """
 import csv, json, logging
 
-from pdf_preparation import DATA, ROOT, prepare_all, setup_logging
+from pdf_preparation import ROOT, find_pdfs, prepare_all, setup_logging
 from extraction import extract_all
 from llm_validation import validate_all
 
@@ -19,8 +19,7 @@ log = logging.getLogger("pipeline")
 
 def main():
     log_file = setup_logging("main.py")
-    pdfs = sorted(DATA.glob("*.pdf"))
-    log.info(f"{len(pdfs)} PDF(s) in {DATA}")
+    pdfs = find_pdfs()
 
     log.info("########## Component 1 - PDF preparation")
     prepared = prepare_all(pdfs)

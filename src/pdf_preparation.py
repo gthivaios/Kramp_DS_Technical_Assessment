@@ -155,6 +155,16 @@ def prepare_all(pdfs):
     return prepared
 
 
+def find_pdfs():
+    """The SDS PDFs in data/; stops with a clear message if there are none."""
+    pdfs = sorted(DATA.glob("*.pdf"))
+    if not pdfs:
+        logging.getLogger("pipeline").error(f"No PDF files in {DATA}. Copy the SDS PDFs into data/ and run again.")
+        raise SystemExit(1)
+    logging.getLogger("pipeline").info(f"{len(pdfs)} PDF(s) in {DATA}")
+    return pdfs
+
+
 def setup_logging(script):
     """All scripts write to the same log file; each run is appended under its own header."""
     LOGS.mkdir(exist_ok=True)
@@ -167,4 +177,4 @@ def setup_logging(script):
 
 if __name__ == "__main__":
     setup_logging("pdf_preparation.py")
-    prepare_all(sorted(DATA.glob("*.pdf")))
+    prepare_all(find_pdfs())
