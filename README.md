@@ -63,7 +63,7 @@ data/
 
 Any SDS PDF placed in `data/` is processed. If the folder has no PDFs, the run stops with a clear message.
 
-## 5. (Optional) Set up the LLM for component 3
+## 5. Set up the LLM for component 3
 
 1. Install Ollama from <https://ollama.com/download> and start it. The desktop app starts it automatically; otherwise run `ollama serve`.
 2. Download the model:
@@ -127,25 +127,20 @@ Kramp_DS_Technical_Assessment/
 │   ├── extraction.py           # component 2 (labels and patterns at the top)
 │   └── llm_validation.py       # component 3 (model, options, prompt and Pydantic model at the top)
 ├── docs/DOCUMENTATION.md       # methodology, decisions and assumptions, implementation, limitations
-├── tests/                      # pytest
 ├── data/                       # put the SDS PDFs here (not in the repository)
 ├── output/                     # results.json, results.csv (sample run included)
 ├── logs/                       # pipeline.log (sample run included)
+├── README.md
 ├── requirements.txt
 ```
 
 ## Documentation
 
-[`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md) covers:
-- the task;
-- the methodology (PDF preparation, section segmentation, revision date, hazard statements, LLM validation);
-- decisions, assumptions and the questions for stakeholders;
-- the implementation, known limitations and next steps;
-- run details: model, settings and prompt design.
+The technical details are in [`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md): the implementation, the decisions and assumptions, the known limitations and the discussion.
 
 ## Use of AI assistants
 
 An AI assistant (Claude) was used to inspect the PDFs, scaffold the code and draft the documentation. To verify its output:
-- the expected values were checked by hand against the rendered pages;
-- the overlay finding was confirmed by rendering the pages and inspecting the drawing order;
-- golden and unit tests pin the behaviour.
+- **Exploration:** inspecting the PDFs step by step in a notebook (text layer, reading order, text spans, drawing order), which led to the overlay finding.
+- **From notebook to code:** turning the notebook experimentation into structured Python code: three components (`pdf_preparation.py`, `extraction.py`, `llm_validation.py`), one entry point (`main.py`), logging and tests.
+- **Documentation:** drafting the README and the documentation, and improving the wording of the text.

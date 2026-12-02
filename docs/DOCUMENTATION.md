@@ -1,10 +1,6 @@
-# SDS Product Information Extraction
+# Extracting product information from Safety Data Sheets (SDS) for master data import
 
-## 1. Task Title
-
-**Extracting product information from Safety Data Sheets (SDS) for master data import**
-
-## 2. Task Description
+## 1. Task Description
 
 The company stocks technical products, including chemicals that may be classified as dangerous goods. If a warehouse incident happens, the fire department needs to know which products are present, in what quantities and where. To support this, product master data is combined with live inventory data.
 
@@ -20,27 +16,13 @@ This task covers a small part of that: building a reusable Python pipeline that 
 
 **Out of scope:** linking inventory, MDM integration, reporting and a user interface.
 
-## 3. Methodology
+## 2. Methodology
 
-The approach is **deterministic extraction, LLM as independent validator**. All three fields follow the structure the regulation prescribes (REACH Annex II, CLP), so rules are accurate, fast, reproducible and auditable. That matters for data used in emergency response. An LLM then extracts the same fields independently, with structured output validated by Pydantic. Where it disagrees with the rules, the record is flagged for review; the rule value is never silently overwritten.
+The approach is **deterministic first, LLM as fallback**. All three fields follow the structure the regulation prescribes (REACH Annex II, CLP), so rules are accurate, fast, reproducible and auditable. That matters for data used in emergency response. An LLM is kept only for the one field that may need judgement, and it runs behind validation and grounding checks.
 
-```
- python src/main.py          (one command; data passes between components in memory)
+### 2.1 PDF preparation with PyMuPDF
 
- data/*.pdf
-     │  1. pdf_preparation.py   PyMuPDF: clean text, remove overlays & invisible text
-     │  2. extraction.py        sections 1.1 / 2.2 → trade name, revision date, hazard codes
-     │                          status ok / needs_review / failed
-     │  3. llm_validation.py    LLM extracts the same fields (Pydantic) → compared with the rules
-     ▼
- output/results.json + results.csv        logs/pipeline.log
-```
-
-The design decisions came from exploring the files step by step first: rendering the pages, inspecting text spans and drawing order, and comparing reading orders. The pipeline log repeats these steps on every run (§4.3).
-
-### 3.1 PDF preparation with PyMuPDF
-
-**Text layer check.** All three PDFs have a real text layer, about 2,000+ characters per page, so OCR is not needed. Very short extractions are logged as possibly scanned.
+**Text layer check.** All three PDFs have a real text layer, about 2,000+ characters per page, so OCR is not needed.
 
 **Reading order.** Text is read in content-stream order (`get_text("dict", sort=False)`). This keeps label/value pairs together. Geometric sorting (`sort=True`) interleaves text that shares a line.
 
@@ -72,7 +54,7 @@ The overlay appears on **every page**: on the trade name in the page header, and
 
 A white rectangle with text on top but **nothing underneath** is a normal table-cell background, not an overlay. Requiring hidden text underneath avoids those false positives.
 
-### 3.2 Section segmentation
+### 2.2 Section segmentation
 
 The cleaned text of all pages is concatenated, and sections are cut using heading patterns:
 
@@ -83,11 +65,11 @@ The cleaned text of all pages is concatenated, and sections are cut using headin
 
 - Segmenting the **concatenated** text matters because section 2.2 can cross a page break. In the BISON sheet, `EUH066` is on page 2.
 - The patterns accept the leading bullets (`·`) and optional trailing dots (`2.2.`) used by both templates.
-- Patterns and labels (NL/EN/DE) are kept in one clearly marked configuration block at the top of `src/extraction.py`, so adding a language or supplier means editing lists, not logic.
+- Patterns and labels are kept in `config/labels.yaml` (NL/EN/DE), so a new language or supplier needs a config change, not a code change.
 
 **Trade name inside 1.1.** The value after a trade-name label is extracted. Two layouts are supported: inline `Handelsnaam: value`, and two-column `Handelsnaam` followed by `: value` on the next line (Kroon). A trailing `UFI:` is stripped. The name repeated in page headers is used as a cross-check: if the candidates disagree, a warning is raised.
 
-### 3.3 Revision date
+### 2.3 Revision date
 
 The sheets contain several dates that are easy to confuse:
 
@@ -100,11 +82,11 @@ The sheets contain several dates that are easy to confuse:
 **Rules:**
 1. Only **revision labels** are used. Print, issue and "supersedes" dates are never used, not even as a fallback.
 2. Both label orders are matched: `Label: date` and `date (Label)`, as in the Kroon footer `21-7-2026 (Datum herziening)`.
-3. Accepted formats are `dd.mm.yyyy`, `d-m-yyyy` and `dd/mm/yyyy`. Dates are parsed **day-first** (EU documents) and rejected if invalid, e.g. 31.02.
+3. Accepted formats are `dd.mm.yyyy`, `d-m-yyyy`, `dd/mm/yyyy` and ISO `yyyy-mm-dd`. Dates are parsed **day-first** (EU documents) and rejected if invalid, e.g. 31.02.
 4. The revision date repeats in every page header, so the **most frequent** value is chosen. If values conflict, a warning is raised.
 5. Output is normalised to `dd/mm/yyyy`.
 
-### 3.4 Hazard statements
+### 2.4 Hazard statements
 
 **Pattern:** `\b(EUH\d{3}|H\d{3}[A-Za-z]{0,2})\b`. This matches H- and EUH-codes, including suffixed codes such as `H361f` and `H360Fd`. P-codes are excluded by the pattern itself.
 
@@ -120,205 +102,84 @@ Codes are de-duplicated and keep the order they appear in the document.
 
 **Edge case:** in Super Silicone, `Gevarenaanduidingen` reads *Niet van toepassing*, but `EUH208`/`EUH210` appear under *Aanvullende gegevens*. They are **included**, because the field definition explicitly covers `EUH\d{3}`, and a warning is raised.
 
-### 3.5 LLM validation
+### 2.5 LLM usage: validation and fallback
 
-**Idea.** The rules produce the trade name, revision date and hazard statements. A local LLM then extracts **the same three fields independently**, from the same sections of the clean text, following the same requirements. The two results are compared field by field. Two methods that work differently and agree give much more confidence than either one alone. Where they disagree, a person looks at it.
+The rules in 2.1–2.4 are the primary extraction method. An LLM is used in two supporting roles:
 
-**Why the LLM validates instead of extracting:**
-- The fields follow a prescribed structure, so rules are accurate, reproducible and explainable. That matters for safety-critical data.
-- An LLM is useful as a second opinion: it can catch rule failures on layouts the rules were not written for, e.g. a new label or a different date position.
-- Rules have no cost and need no GPU; the LLM adds one call per document.
+1. **Validation.** After the rules run, the LLM extracts the same three fields independently, from the same sections of the clean text. The two results are compared field by field. Two methods that work differently and agree give much more confidence than either one alone. A disagreement points a reviewer to exactly one field.
+2. **Fallback.** If the rules find no value for a field, the LLM's value is used, but only if it actually appears in the source text. The record is then flagged for review.
 
-**Configuration:**
+The rule value is never silently overwritten.
+
+**Open-source model, run locally.**
 
 | Setting | Value |
 |---|---|
-| Runtime | Ollama (local) |
-| Model | `qwen2.5:7b-instruct` (constant `MODEL` in `llm_validation.py`) |
-| Temperature | 0 |
-| Seed | 42 |
+| Model | `qwen2.5:7b-instruct` (open weights, Apache 2.0 licence) |
+| Runtime | Ollama, on the local machine |
+| Temperature | 0: the model always picks its most likely token, so answers are strict and deterministic (no creative variation) |
+| Seed | 42: fixes the remaining randomness, so repeated runs give the same answer |
 | Context window | 4096 tokens |
-| Input | Clean text: document header (first 1,200 chars), section 1.1, section 2.2 (max 2,500 chars) |
-| Output | Structured: the Pydantic model `SDSFields`, sent to Ollama as JSON schema (`format=`) and validated with `model_validate_json` |
+| Input | Clean text from 2.1: document header (first 1,200 chars), section 1.1, section 2.2 |
 
-**Structured output with Pydantic.** `SDSFields` has three required fields (`trade_name`, `revision_date`, `hazard_statements`). Its JSON schema constrains what the model can return, and its validators enforce the requirements of the assignment on the answer:
 
-| Field | Pydantic check |
+The model is about 4.7 GB and runs on a normal laptop. If Ollama is not available, the pipeline still runs; the validation is logged as `not run` and the rule values are kept.
+
+**Structured output with Pydantic.** The LLM must answer in a fixed structure, defined once as a Pydantic model (`SDSFields`). That one model is used in two ways:
+- its JSON schema is passed to Ollama (`format=`), which constrains the answer to the three fields;
+- the answer is parsed with `model_validate_json`, and the model's validators check the task's requirements.
+
+| Field | Type | Pydantic validation (requirement from the task) |
+|---|---|---|
+| `trade_name` | `str \| None` | No UFI or other product identifiers: no pack size (`100ML`, `5L`), case quantity (`*6`) or language codes (`NLFR`) |
+| `revision_date` | `str \| None` | Format `dd/mm/yyyy`, and a real date (31/02 is rejected) |
+| `hazard_statements` | `list[str]` | Every code is `H\d{3}` (optional suffix, e.g. `H361f`) or `EUH\d{3}`, so P-codes are rejected |
+
+An answer that fails validation is logged with the reason, and it is never used.
+
+**Prompt based on the task requirements.** For each field, the prompt repeats the task description's three columns: **definition**, **where to find it** and **requirement**, in close to the same words. For example, for the trade name: *"the commercial name of the product, exactly as written. Exclude UFI and other product identifiers … section 1.1 'Product identifier' … extract the trade name without changing it, in the original language of the SDS."*
+
+It adds the exclusions found in 2.3 and 2.4:
+
+| Field | Added to the prompt |
 |---|---|
-| `trade_name` | No product identifiers: UFI, pack size (`100ML`, `5L`), case quantity (`*6`), language codes at the end (`NLFR`) |
-| `revision_date` | `dd/mm/yyyy` and a real date (31/02 is rejected) |
-| `hazard_statements` | Every code is `H` + 3 digits (optional letter suffix, e.g. `H361f`) or `EUH` + 3 digits |
+| Revision date | Not the printing date (*Afdrukdatum*), the issue date (*Datum van uitgave*) or the date of a previous version |
+| Hazard statements | Only section 2.2: no component codes (2.1, 3, 16), no P-codes; supplementary EUH codes count |
+| All fields | Use only the given text, not your own knowledge; return null if a field is absent |
 
-An answer that fails validation is logged with the reason and counted as **LLM invalid**.
+The **rule values are never included in the prompt**, so the LLM cannot simply copy them; its answer is a real second opinion.
 
-**Prompt design.** The prompt gives the assignment's requirements per field, close to the guide's wording: definition, where to find it, and requirement. It adds explicit exclusions that came from exploring the files:
-- for the revision date: not the printing date, the issue date or a previous version's date, with their Dutch labels;
-- for the hazard statements: only section 2.2, not component codes (2.1, 3, 16), no P-codes, and EUH codes count too;
-- for the trade name: unchanged, original language, no translation or case changes, no codes or pack sizes.
+So each requirement of the task is applied three times: in the rules, in the prompt and in the Pydantic validators.
 
-It ends with: use null if absent, and use only the given text. The **rule values are never in the prompt**, so the model cannot anchor on them; this is checked by a test. The full prompt template and the Pydantic schema are written to the log on every run.
+**Comparison and outcome.**
 
-**Comparison and merge rules (rules win):**
-
-| Rule value vs LLM value | Result | Effect |
+| Rule vs LLM | Result | Effect |
 |---|---|---|
-| Equal (hazard codes compared as a set, order ignored) | `agree` | None |
-| Different | `disagree` | Rule value kept, warning, status `needs_review` |
-| Rule found nothing; the LLM value is present in the source text | `filled by LLM` | LLM value used, warning, `needs_review` |
-| Rule found nothing; the LLM value is not in the source text | `disagree` | Nothing filled (an invented value is never used) |
+| Same value (hazard codes compared as a set) | `agree` | None |
+| Different value | `disagree` | Rule value kept, warning, status `needs_review` |
+| Rule found nothing, LLM value is in the source text | `filled by LLM` (fallback) | LLM value used, warning, `needs_review` |
+| Rule found nothing, LLM value is not in the source text | `disagree` | Nothing filled: an invented value is never used |
 | Answer fails Pydantic validation | `invalid` | Rule values kept, warning, `needs_review` |
-| Ollama not available | `not run` | Rule values and status unchanged; logged as an error |
 
-**Lesson from an earlier experiment.** When a model was given the *naive* text (`sort=True`, overlay not removed), it returned the interleaved line `BISBISONCONTACTKIT TRANSPARANTKIT TR BD 100ML*6 NLFR`. A plain "is it in the text?" check would have accepted it, because the string really is there. Two things in the design come from this:
-1. The LLM only gets the **clean** text.
-2. The Pydantic validator rejects any answer that contains product identifiers, whatever its source. That case is covered by a test.
+Each record gets an `llm_validation` field with the result per field. The log shows the prompt, the Pydantic schema, the LLM's raw answer and a rule-vs-LLM table.
 
-### 3.6 Decisions, assumptions and rationale
+**Why the LLM is not the primary extractor.** In an early test, the model was given the raw text with the overlay still in it. It returned `BISBISONCONTACTKIT TRANSPARANTKIT TR BD 100ML*6 NLFR`: two names mixed together, copied exactly from the input. A check that only asks "is it in the text?" would have accepted it. This shows that LLM output is only as good as its input, and why the design is set up this way:
+- the LLM only receives the **clean** text from 2.1;
+- the Pydantic validator rejects any trade name that contains product identifiers;
+- the LLM's answers are compared with the rules instead of being trusted directly.
 
-**Design decisions**
+## 3. Known limitations
 
-| # | Decision | Reason | Alternative considered |
-|---|---|---|---|
-| D1 | Rule-based extraction as the primary method | The fields follow a structure set by regulation (REACH Annex II, CLP). Rules are exact, reproducible, auditable and free, which matters for safety-critical data used in emergency response. | An LLM for every field: more flexible, but non-deterministic, harder to audit, and adds cost and latency. |
-| D2 | LLM as an independent validator of all three fields | A second method that agrees gives confidence; a disagreement points a reviewer to exactly one field. The LLM never overwrites a rule value. | LLM only as a fallback when the rules find nothing: cheaper, but it would never catch a rule that finds a *wrong* value. |
-| D3 | Hazard statements come from the regex; the LLM only validates them | Codes have a fixed format and a regex finds them exactly. An LLM risks adding codes from its own knowledge or from component sections, dropping codes, or "correcting" suffixes, so its codes are only used for comparison (or to fill an empty result when they are present in section 2.2). | The LLM as primary extractor for codes: less reliable, harder to audit. |
-| D4 | Detect overlays from the PDF drawing order (`seqno`) | The overlay is a structural PDF problem, not a language problem. Drawing order is objective, while text-only extraction mixes the two names. | Taking the name from page 2+ headers: that fails here, because the headers are covered too. An LLM on the raw text: it returned the interleaved string (§3.5). |
-| D5 | Segment sections on the text of all pages concatenated | Sections cross page breaks (EUH066 in the BISON sheet is on page 2). | Per-page processing: misses continued sections. |
-| D6 | Labels and section patterns in one configuration block at the top of `extraction.py` | Keeps all rules in one file that can be read and explained; no extra dependency. | A separate YAML config: worth it once non-developers maintain labels or many suppliers are added. |
-| D7 | Status `ok` / `needs_review` / `failed` plus `warnings` in the output; the evidence for every value in the log | For master data, a flagged value is better than a silently wrong one. The log shows where each value came from and which values were ignored. | Evidence in the output too: more traceable, but a heavier schema for the MDM import. |
-| D8 | JSON as the primary output, CSV as a convenience | JSON keeps lists and warnings. CSV is easy to inspect or import. | A database: unnecessary for a prototype. |
-| D9 | One command (`main.py`) runs the three components in memory, with one log file | No intermediate files to manage; the log shows each component's output per file, in order. Each component can still be run alone (`pdf_preparation.py`, `extraction.py`, `llm_validation.py`) to see only its own steps, in the same log file. | Separate scripts that hand off through files: easier to re-run single steps, but more files and commands. |
-| D10 | Pydantic for the LLM's structured output | One model gives both the JSON schema that constrains the LLM and the validators that check the requirements (format, no identifiers), in code that can be tested. | JSON mode plus manual checks: works, but the requirements end up spread over ad-hoc code. |
-| D11 | Short scripts with constants at the top instead of command-line options | The task is a prototype; fixed paths (`data/`, `logs/`, `output/`) and a few constants (`MODEL`, `OPTIONS`, labels) are easier to read than option parsing. | `argparse` options: useful once others run it in different setups. |
+1. **Scanned PDFs.** If an SDS is an image without a text layer, PyMuPDF extracts little or no text. These documents need OCR (e.g. Tesseract or docTR) to recover the text first, after which the rules and the LLM can extract the fields as usual. An alternative is a vision-language model that reads the rendered page directly.
 
-**Assumptions about the data and requirements**
+2. **Overlay detection.** Overlay detection assumes a *white* rectangle drawn over existing text. Masks in other colours, image-based stamps or overlays without hidden text underneath are not detected.
 
-| # | Assumption | Reason | To confirm with stakeholders |
-|---|---|---|---|
-| A1 | `trade_name` is the **manufacturer's name** from the text layer. The visible distributor overlay is stored separately in `trade_name_visible_overlay`. | The overlay contains pack size, case quantity and language variant, i.e. "other product identifiers" that the spec says to exclude. The distributor's description already exists in its own item master. | Which name should go to the MDM? Should the overlay go to a separate field? |
-| A2 | Supplementary **EUH codes** are included, even when 2.2 says *Niet van toepassing* | The field definition explicitly covers `EUH\d{3}`. | Should EUH codes share a field with H-codes, or have their own? |
-| A3 | Suffixed codes (`H361f`, `H360Fd`) are kept **as written** | "Extract the list" means without changing it; the suffix carries meaning (fertility vs development). | Keep the suffix, or normalise to three digits? |
-| A4 | Only codes in **section 2.2** count as hazard statements of the mixture | Codes in 2.1, section 3 and section 16 belong to the components. | — |
-| A5 | The revision date comes **only** from revision labels. Print, issue and "supersedes" dates are never used, not even as a fallback. | A wrong date is worse than a missing one; a missing date is flagged `failed`. | — |
-| A6 | Dates are parsed **day-first** | The documents are EU SDSs, where `dd.mm.yyyy` / `d-m-yyyy` is standard. | — |
-| A7 | One SDS = one product, and the filename identifies it | The task supplies one SDS per product. | How is the SDS-to-article link made in production? Which version or language wins when there are several? |
-| A8 | PDFs have a text layer; OCR is out of scope | All three samples are digital. | Share of scanned SDSs in the real catalogue? |
-| A9 | `needs_review` records still go to the output, with a flag | The prototype has no review workflow. | A review queue, or import with a flag? |
+3. **Section segmentation.** Sections are found by numbered headings (`1.1`, `1.2`, `2.2`, `2.3`). If an SDS uses unnumbered or differently structured headings, the sections are not found. In that case the fields should be searched in the whole text, or extracted by the LLM from the first pages with a dedicated prompt (definition, location and requirement per field, as in 2.5), with its output still validated by Pydantic and checked against the source text.
 
-## 4. Implementation
+4. **Languages.** Labels cover Dutch, English and (partly) German. SDSs in other languages, or with labels in several languages, need either new labels in the configuration of `extraction.py` or a multilingual model that can recognise the fields by meaning (e.g. "Nom commercial", "Nazwa handlowa"). The model used for validation, `qwen2.5:7b-instruct`, is multilingual, but its accuracy on other languages has not been tested.
 
-### 4.1 Repository structure
+5. **Hazard code check.** Codes are checked for format only, not against the official CLP list of H- and EUH-codes.
 
-```
-Kramp_DS_Technical_Assessment/
-├── src/
-│   ├── main.py                 # one command: runs components 1 → 2 → 3 for every PDF, writes the results
-│   ├── pdf_preparation.py      # component 1: PDF → clean text + overlays (steps 1–5)
-│   ├── extraction.py           # component 2: sections + rule-based fields (steps 6–10); config at the top
-│   └── llm_validation.py       # component 3: LLM extracts the same fields (Pydantic), compared with the rules (step 11)
-├── docs/DOCUMENTATION.md       # this document
-├── tests/                      # golden tests + unit tests per component (LLM mocked)
-├── data/                       # input PDFs (not in the repository; copy them here)
-├── output/                     # results.json, results.csv
-├── logs/                       # pipeline.log: one log for all scripts, each run appended under a RUN header
-├── requirements.txt            # pymupdf, pandas, pydantic, ollama
-├── requirements-dev.txt        # pytest
-└── README.md                   # setup and run instructions
-```
+## 4. Discussion
 
-### 4.2 How to run
-
-Setup and run instructions, step by step for macOS/Linux and Windows, are in the [README](../README.md). In short:
-
-```bash
-python src/main.py               # whole pipeline (steps 1–11) → output/results.json + logs/pipeline.log
-python src/pdf_preparation.py    # only component 1 (steps 1–5)
-python src/extraction.py         # runs 1 + 2, logs only component 2 (steps 6–10)
-python src/llm_validation.py     # runs 1 + 2 + 3, logs only component 3 (step 11)
-pytest                           # 18 tests
-```
-
-No arguments are needed: paths are relative to the repository, so the commands work from any folder. If `data/` has no PDFs, the run stops with a clear message. All scripts write to the same `logs/pipeline.log`, and each run is appended under a `RUN <time> - <script>` header. Only `main.py` writes the results; a single component writes only to the log.
-
-The validation step needs Ollama running and the model pulled (`ollama pull qwen2.5:7b-instruct`). If Ollama is not available, this is logged as an error, the records keep their rule values and status, and `llm_validation` says `not run`. Model and options are constants at the top of `llm_validation.py`.
-
-### 4.3 The three components
-
-Each component runs its steps **on all PDFs at once** and logs each step's output: tables are pandas DataFrames, and texts are printed as they are. Comparing the files side by side makes differences between templates visible. Each step starts with a heading (`## 1. Inventory` … `## 11. LLM validation …`), so the log reads as a step-by-step record of how each value was found.
-
-| Component | Function | Steps logged |
-|---|---|---|
-| 1 `pdf_preparation.py` | `prepare_all(pdfs)` → `{file: {text, overlays, dropped_invisible}}` | 1 inventory table · 2 naive text in both reading orders · 3 page-1 header spans table per file (font, colour, position) · 4 drawing order of the white masks on page 1 + overlays-per-file table · 5 clean-text characters and dropped spans |
-| 2 `extraction.py` | `extract_all(prepared)` → records | 6 sections 1.1 and 2.2 · 7 every date with its context + chosen value and counts · 8 codes anywhere vs in 2.2 · 9 trade-name candidates · 10 summary table, followed by the warnings |
-| 3 `llm_validation.py` | `validate_all(records, prepared)` → records | 11 model and options · Pydantic JSON schema · prompt template · per file the structured LLM output (or the validation error) · **rule vs LLM table** (file, field, rule, llm, result) · status after validation · the LLM warnings |
-
-`prepare_pdf()`, `extract_record()` and `validate_record()` do the work for one file or record; the tests use these.
-
-**`main.py`** calls `prepare_all` → `extract_all` → `validate_all` under `########## Component n` headers. It then writes `output/results.json` and `.csv`. A PDF that cannot be opened is logged with its traceback and skipped; the others continue.
-
-### 4.4 Output schema
-
-One record per SDS in `output/results.json`. The same fields go to `results.csv`, with the warnings joined by `|`.
-
-```json
-{
-  "source_file": "assSDS-128374293.pdf",
-  "trade_name": "BISON KIT TRANSPARANT",
-  "trade_name_visible_overlay": "BIS CONTACT KIT TR BD 100ML*6 NLFR",
-  "revision_date": "20/04/2026",
-  "hazard_statements": "H225, H319, H336, EUH066",
-  "status": "needs_review",
-  "warnings": ["trade name is covered by distributor overlay 'BIS CONTACT KIT TR BD 100ML*6 NLFR'; returned the manufacturer name"],
-  "llm_validation": {"trade_name": "agree", "revision_date": "agree", "hazard_statements": "agree"}
-}
-```
-
-`llm_validation` holds the result per field (`agree` / `disagree` / `filled by LLM`), or `invalid: <reason>` / `not run: <reason>`.
-
-The evidence behind each value (candidates, ignored dates and codes, the LLM prompt and structured answer) is in the log, not in the output.
-
-### 4.5 Results
-
-| File | Trade name | Revision date | Hazard statements | Status |
-|---|---|---|---|---|
-| 120636860 | Super Silicone Kitchen | 15/07/2026 | EUH208, EUH210 | needs_review |
-| 123006278 | Kroon-Oil Fuel Optimix 2T | 21/07/2026 | H224, H304, H315, H336, H411 | ok |
-| 128374293 | BISON KIT TRANSPARANT | 20/04/2026 | H225, H319, H336, EUH066 | needs_review |
-
-Both `needs_review` flags are intentional. Each points to a decision that needs stakeholder input: the overlay trade name in both files, and EUH codes under "not applicable" in Super Silicone.
-
-### 4.6 Logging, run information and tests
-
-- **Log file:** `logs/pipeline.log`, the same file for every script. Each run is appended under a `RUN <time> - <script>` header, so the history of runs stays in one place. Each entry starts with `timestamp | component | level | heading`, followed by the step's output (tables and texts). The component column (`pdf_preparation`, `extraction`, `llm_validation`, `pipeline`) shows which part wrote each entry. The same output is printed on the console. When a component runs on its own, the components before it run silently, so the log shows only its own steps.
-- **Run information** in the log: number of PDFs, the input folder, the model and options (when the LLM is used), and the paths of the results and the log.
-- **Tests** (`pytest`, 18 tests):
-  - golden values for the three PDFs, checked by hand against the rendered pages, including overlay detection;
-  - extraction units: date formats, print date vs revision date, the value-before-label layout, P-codes and section 3 codes excluded, the two-column layout with UFI;
-  - LLM validation with a fake client:
-    - the prompt contains the requirements and section 1.1, but no rule values, and the Pydantic schema is sent;
-    - all fields agree (hazard-code order ignored);
-    - a disagreement (the print date) keeps the rule value and flags review;
-    - a missing value is filled only if it is present in the source;
-    - Pydantic rejects the overlay name, the interleaved string, ISO and impossible dates, and P-codes;
-    - Ollama unavailable leaves the records unchanged.
-- **Environment:** Python 3.13, PyMuPDF 2.2, Linux. No GPU is needed for the rule-based path.
-
-### 4.7 Known limitations and next steps
-
-**Limitations:**
-- No OCR, so scanned SDSs produce little or no text.
-- Overlay detection assumes a *white* mask. Coloured masks and image stamps are not detected.
-- Headings must be numbered. Dates written with month names or in ISO format are not parsed. Labels cover NL/EN/DE only.
-- Hazard codes are checked for format, not against the official CLP list.
-- The LLM validation is unit-tested with a fake client. The sample log comes from an environment without Ollama, so step 11 shows `not run`. A live-model run has to be done locally.
-- The trade-name identifier check can reject a real product name that contains a size (e.g. "Cleaner 5L"). Such a record goes to review; it is never changed.
-
-**Next steps (by priority):**
-1. Run the validation with a live model on the samples and on a larger set, and report the agreement rate per field.
-2. Add a config switch for the trade-name policy once stakeholders decide.
-3. Add a CLP code whitelist and more date formats.
-4. Build a labelled evaluation set (100–200 SDSs from several suppliers). Measure precision and recall per field for the rules and for the LLM, how often a disagreement points to a real rule error, and compare a 3B and a 7B model.
-5. Add OCR (Tesseract/docTR) for scanned sheets.
-6. Make output idempotent, keyed on a file hash, for MDM import.
-
-**Open questions for stakeholders:** see the "To confirm" column in §3.6 (A1–A3, A7–A9).
+The three sample SDSs follow the structure prescribed by REACH Annex II closely, so rule-based extraction is accurate, fast and auditable for them, and the LLM adds value mainly as an independent check. With a large and varied set of SDSs, the natural next step is to evaluate where each method works. Documents that follow the expected structure can provide a reference set: where the rules and the LLM agree, the value can be accepted with high confidence, and a sample of these, together with every disagreement, is checked by hand. Documents that do not follow the expected structure (unnumbered headings, other languages, scanned pages) need a separate, hand-labelled sample, because rule output is not available for them. On both sets, accuracy per field can be measured for the rules and for the LLM, along with how often a disagreement points to a real error. This shows, with evidence, for which kinds of documents the LLM can take over the extraction, and for which the rules should remain the primary method.
