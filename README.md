@@ -18,12 +18,12 @@ All scripts write to one log file, `logs/pipeline.log`. It records every step (`
 
 - **Python 3.10 or newer** (developed with 3.13)
 - **Git**
-- **Optional, for component 3:** [Ollama](https://ollama.com/download) with the model `qwen2.5:7b-instruct` (about 4.7 GB). Without Ollama the pipeline still runs; the LLM validation is then logged as `not run`.
+- **[Ollama](https://ollama.com/download)** with the model `qwen2.5:7b-instruct` (about 4.7 GB). Without Ollama the pipeline still runs; the LLM validation is then logged as `not run`.
 
 ## 2. Get the code
 
 ```bash
-git clone https://github.com/<your-username>/Kramp_DS_Technical_Assessment.git
+git clone https://github.com/gthivaios/Kramp_DS_Technical_Assessment.git
 cd Kramp_DS_Technical_Assessment
 ```
 
@@ -45,7 +45,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-`requirements.txt` is what the pipeline needs (PyMuPDF, pandas, Pydantic, the Ollama client). `requirements-dev.txt` adds pytest, for the tests.
+`requirements.txt` is what the pipeline needs (PyMuPDF, pandas, Pydantic, the Ollama client).
 
 ## 4. Add the SDS PDFs
 
